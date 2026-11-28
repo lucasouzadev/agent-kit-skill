@@ -22,9 +22,40 @@ if [ "$event" = startup ] && [ -n "$PY" ] && [ -f "$here/update.py" ]; then
   # Opt-in only (AGENT_KIT_AUTOCHECK=1): the one place a hook may touch the network, at most weekly.
   if [ "${AGENT_KIT_AUTOCHECK:-0}" = 1 ]; then ( "$PY" "$here/update.py" check --quiet --if-stale >/dev/null 2>&1 & ) || true; fi
 fi
+# A fresh session (startup, or /clear) ends any compaction loop: close the breaker.
+[ -n "$PY" ] && { [ "$event" = startup ] || [ "$event" = clear ]; } && "$PY" "$here/ctx.py" reset >/dev/null 2>&1
+# Context control (ctx.py): full | lean (default) | off, plus a breaker for compaction loops. See CONTEXT-BUDGET.md.
+cmode=lean; [ -n "$PY" ] && cmode="$("$PY" "$here/ctx.py" mode 2>/dev/null || echo lean)"
+brk=""; [ -n "$PY" ] && [ "$("$PY" "$here/ctx.py" breaker 2>/dev/null)" = open ] && brk=open
+HL=40; HB=3000
+if [ -n "$PY" ]; then
+  HL="$("$PY" -c 'import os;print(os.environ.get("AGENT_KIT_HANDOFF_LINES") or 40)' 2>/dev/null || echo 40)"
+  HB="$("$PY" -c 'import os;print(os.environ.get("AGENT_KIT_HANDOFF_BYTES") or 3000)' 2>/dev/null || echo 3000)"
+fi
+case "$HL" in ''|*[!0-9]*) HL=40;; esac; case "$HB" in ''|*[!0-9]*) HB=3000;; esac
+state_hint() {
+  for cfg in .claude/agent-kit/handoff-paths .claude/handoff-paths; do
+    [ -f "$cfg" ] && while IFS= read -r p; do [ -n "$p" ] && { echo "$p"; return; }; done < "$cfg"
+  done
+  for f in HANDOFF.md docs/agents/HANDOFF.md docs/HANDOFF.md; do [ -e "$f" ] && { echo "$f"; return; }; done
+}
+if [ "$cmode" = off ] || { [ "$event" = compact ] && { [ "$cmode" != full ] || [ -n "$brk" ]; }; }; then
+  # Minimal injection: after a compaction the track, the commits and the state file are NOT re-dumped,
+  # because telling the agent to reload everything is what refills the context and compacts again.
+  echo "[agent-kit] session ${event} (context: ${cmode}${brk:+, compaction breaker OPEN})."
+  if [ "$event" = compact ]; then
+    git rev-parse --git-dir >/dev/null 2>&1 && echo "branch: $(git branch --show-current 2>/dev/null)  dirty files: $(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+    sh="$(state_hint)"; echo "State file: ${sh:-none yet (write HANDOFF.md before the next compaction)} (read it only if the next step needs it; recorded approvals live there)."
+    echo "Do NOT reload skills, AGENTS.md or files the summary already covers; read line ranges only, search before reading. Re-check recorded approvals before writing anything."
+  fi
+  if [ -n "$brk" ]; then
+    echo "[agent-kit] WARNING: compactions are coming back-to-back: the context refills right after each one. STOP loading skills and reading whole files. Tell the owner in one line: run /clear and continue from the state file (or: python3 .claude/agent-kit/ctx.py set off). Owner can reset this with: python3 .claude/agent-kit/ctx.py reset."
+  fi
+  exit 0
+fi
 echo "[agent-kit] session ${event}. Rules: AGENTS.md (approval gate, caveman ≤15 lines, evidence states)."
-# The mandatory track (docs/agents/standard/TRACK.md). Printed every start/resume/compact so it survives
-# compaction and is never "optional reading". Keep it at 5 lines.
+# The mandatory track (docs/agents/standard/TRACK.md). Printed on every start/resume (after a compaction the lean
+# branch above prints a pointer instead: re-dumping it made the context refill and loop). Keep it at 5 lines.
 cat <<'TRACK'
 [agent-kit] MANDATORY TRACK — every task, in order; a stage may be N/A only with a reason:
   0 Boot (AGENTS.md + handoff) → 1 Brief (skill intent-compiler) → 2 Plan/G1 (session-preflight; spec/plan or systematic-debug)
@@ -51,7 +82,7 @@ for f in "${candidates[@]}"; do
     newest=$(ls -t "$f"/*.md 2>/dev/null | head -1)
     [ -n "$newest" ] && { echo "newest handoff: $newest (open only if it is this task's)"; break; }
   elif [ -f "$f" ]; then
-    echo "--- $f (first 60 lines) ---"; head -60 "$f"; break
+    echo "--- $f (first $HL lines, max $HB bytes; the rest only if needed) ---"; head -n "$HL" "$f" | head -c "$HB"; echo; break
   fi
 done
 if [ "$event" = "compact" ]; then

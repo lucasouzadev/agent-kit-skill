@@ -1,6 +1,6 @@
 # 00-MAP — What to read, when
 
-Why: measured boots in the source repos cost 12k–88k tokens before any work, and that cost is paid again after every compaction. Read by task. If a project doc and this map disagree, the project doc wins.
+Why: measured boots in the source repos cost 12k–88k tokens before any work, and that cost used to be paid again after every compaction (now `lean` by default: see CONTEXT-BUDGET.md). Read by task. If a project doc and this map disagree, the project doc wins.
 
 ## Tier 0 — always (target ≤ 10k tokens)
 1. `AGENTS.md` (entry point, ≤ 120 lines).

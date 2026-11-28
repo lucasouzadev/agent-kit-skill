@@ -27,7 +27,7 @@ Principle: a short core loaded every session, everything else opened by task, an
 | `docs/agents/standard/` | generic rules: **track**, map, modes, workflow, quality gates, done, safeguards, contracts, handoff, rework ledger, orchestration, threat model, context budget, canary, security/performance invariants |
 | `docs/agents/OWNER_DECISIONS.md` | dated log of standing owner instructions |
 | `.claude/settings.json` (merged) | `outputStyle: caveman`, `autoCompactWindow` 200k + env fallback, statusline, hooks |
-| `.claude/agent-kit/` | `session-context.sh` (SessionStart: state + track), `intent-brief.sh` (UserPromptSubmit: brief + required skills per mode), `track-gate.sh` (Stop: no evidence after edits → back to work), `action-guard.sh` / `pr-gate.sh` (PreToolUse), `precompact.sh`, `usage-guard.sh`, `statusline.sh`, `ci_watch.py` (CI watcher), `manifest.json` |
+| `.claude/agent-kit/` | `session-context.sh` (SessionStart: state + track), `intent-brief.sh` (UserPromptSubmit: brief + required skills per mode), `track-gate.sh` (Stop: no evidence after edits → back to work), `action-guard.sh` / `pr-gate.sh` (PreToolUse), `precompact.sh`, `ctx.py` (context control: `full|lean|off`, skill cap, compaction-loop breaker), `usage-guard.sh`, `statusline.sh`, `ci_watch.py` (CI watcher), `manifest.json` |
 | `.claude/agents/` | light-model sub-agents: `fixer-lite` (self-heal), `ci-watcher` (background CI monitor); both `model: haiku` |
 | `.claude/skills/`, `.claude/output-styles/` | vendored copies (skip with `--no-vendor`) |
 
