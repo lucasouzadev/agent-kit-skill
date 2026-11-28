@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.13.0 — 2026-11-28
+- **Compaction loops fixed, and now controllable** (`ctx.py`, one control point). Cause: after every compaction `session-context.sh compact` re-injected the whole track and told the agent to reload AGENTS.md, the handoff and the stage skills, and `intent-brief` demanded up to 5 skills (~15k tokens) on **every** prompt with no memory of what it had asked before. The context refilled within 2–3 turns, compacted again, and the cycle repeated ("Autocompact is thrashing").
+  - **Modes** — `full` (old behaviour), `lean` (new default), `off`. Precedence: env `AGENT_KIT_CONTEXT` > `.claude/agent-kit/context` > `lean`. `python3 .claude/agent-kit/ctx.py status | set <mode> | reset`.
+  - **Lean compaction**: after a compaction only branch, dirty count, the state-file path and "do not reload skills or files the summary covers". The track and commit list are printed on startup/resume only. The PreCompact hook also asks for a summary under ~1500 tokens.
+  - **Skills demanded once**: at most `AGENT_KIT_MAX_SKILLS` (2) per prompt and each skill once per session (state outside the repo), never again after a compaction. `0` = none.
+  - **Breaker**: `AGENT_KIT_BREAKER_N` (2) compactions within `AGENT_KIT_BREAKER_MIN` (15) minutes → hooks inject the bare minimum, demand no skills and tell the agent to ask the owner for `/clear`. Closed by `/clear`, a fresh start or `ctx.py reset`.
+  - Handoff injection capped at `AGENT_KIT_HANDOFF_LINES` (40) / `AGENT_KIT_HANDOFF_BYTES` (3000).
+  - New `SessionStart` matcher `clear` (plugin hooks and installed settings): `/clear` closes the breaker.
+  - Tests cover lean compact, caps, dedupe, modes, handoff cap, breaker and `/clear`.
+
 ## 1.12.0 — 2026-11-15
 - **Check before you suggest** (TRACK rule 5, AGENTS.md §1.7): `repo_state.py` shows what is really true — default branch, ahead/behind, unpushed commits, work already in the default branch by patch id (catches squash/rebase merges and "PR merged but newer commits are not"), the branch's PRs and all open PRs (via `gh`, or points to the GitHub MCP tools), remote branches already merged. Why: agents kept asking the owner to open or merge what was already done.
 - **Decisions through AskUserQuestion** (rule 6, §1.8): approvals, choices and yes/no questions are asked with the tool (options, recommendation first); `guide-for-beginners` and `session-guide` updated; tools without it put a numbered list at the end.

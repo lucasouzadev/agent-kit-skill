@@ -23,7 +23,7 @@ Distilled from production repositories (web + BaaS, React Native/Expo, native iO
 **Contents:** [Why](#why) · [The track](#the-mandatory-track) · [How it is enforced](#how-it-is-enforced) · [Self-heal & CI watch](#self-heal-and-ci-watch-on-a-light-model) · [Install](#install) · [Skills](#skills) · [Docs](#standard-docs) · [FAQ](#faq) · [Contributing](#contributing)
 
 ## Why
-- **Agents skip the process.** A long `CLAUDE.md` is read once and forgotten; skills are "suggestions". → A short track, re-injected every session and after every compaction, with the required skills named per task and a gate at the end of each turn.
+- **Agents skip the process.** A long `CLAUDE.md` is read once and forgotten; skills are "suggestions". → A short track, injected on every session start (not re-dumped after compactions: lean by default, `ctx.py` to tune, breaker against compaction loops), with the required skills named per task and a gate at the end of each turn.
 - **Agents stop for trivia.** "The simulator crashed, may I restart it?" ten times a session. → A pre-approved **self-heal envelope**: small, reversible, in-scope defects are fixed without asking, delegated to a cheaper model.
 - **"Done" without proof; red PRs left behind.** → Evidence states (PASS / FAIL / BLOCKED / NOT RUN / N/A) and a background **CI watcher** after every push.
 - **Boot cost and noise.** → ≤ 120-line `AGENTS.md`, everything else on demand; terse `caveman` replies; early, lossless compaction.
@@ -49,7 +49,7 @@ Full text: [`TRACK.md`](skills/agent-kit/standard/TRACK.md). `AGENTS.md` overrid
 | Layer | Mechanism | What it does |
 |---|---|---|
 | Always loaded | `AGENTS.md` §0b + `CLAUDE.md` operating contract | The track and the self-heal pre-approval are in the entry points every agent and sub-agent loads |
-| `SessionStart` hook | `session-context.sh` | Prints branch, commits, handoff **and the track** on startup, resume and after every compaction |
+| `SessionStart` hook | `session-context.sh` | Prints branch, commits, handoff **and the track** on startup and resume; after a compaction only a lean pointer (see `ctx.py`) |
 | `UserPromptSubmit` hook | `intent-brief.sh` | Detects the mode (en/pt/es) and names the **skills to load before acting** (only those installed) |
 | `PreToolUse` hooks | `action-guard.sh`, `pr-gate.sh` | Asks before pushes to main, deploys, store builds, destructive SQL, secret reads; blocks PRs whose body fails the quality check |
 | `Stop` hook | `track-gate.sh` | Sends the turn back once (never loops) when it changed files without **evidence states**, suggested a **PR/branch/merge action without checking the repository** (`repo_state.py`), or ended with a **decision in prose instead of AskUserQuestion** |

@@ -205,9 +205,30 @@ else echo "SKIP media-investigation frames (ffmpeg not installed)"; fi
 
 # mandatory track: session banner, required skills per mode, Stop gate, light sub-agents
 out="$(echo '{"session_id":"s"}' | bash "$A/session-context.sh" startup)"; [[ "$out" == *"MANDATORY TRACK"*"self-heal"*"ci-monitor"* ]] || fail "session banner lacks the track"
-out="$(echo '{"session_id":"s"}' | bash "$A/session-context.sh" compact)"; [[ "$out" == *"MANDATORY TRACK"* ]] || fail "track not re-injected after compaction"
-o="$(echo '{"session_id":"s","prompt":"adiciona um botao de compartilhar"}' | bash "$A/intent-brief.sh")"; [[ "$o" == *"MANDATORY TRACK"*"incremental-implementation"*"test-driven-development"* ]] || fail "intent-brief required skills: $o"
-o="$(echo '{"session_id":"s","prompt":"o login quebrou"}' | bash "$A/intent-brief.sh")"; [[ "$o" == *"systematic-debug"*"self-heal"* ]] || fail "intent-brief Fixer skills: $o"
+# context control (ctx.py): lean after compaction, capped + once-per-session skills, breaker, full/off modes
+ib() { printf '{"session_id":"%s","prompt":"%s"}' "$1" "$2" | bash "$A/intent-brief.sh"; }
+out="$(echo '{"session_id":"s"}' | bash "$A/session-context.sh" compact)"; [[ "$out" != *"MANDATORY TRACK"* && "$out" == *"Do NOT reload"* && "$out" == *"State file"* ]] || fail "compact should be lean: $out"
+[ "$(echo "$out" | wc -c)" -lt 900 ] || fail "lean compact output too big"
+o="$(ib c1 'adiciona um botao de compartilhar')"; [[ "$o" == *"MANDATORY TRACK"*"session-preflight"*"spec-driven-development"* && "$o" != *"test-driven-development"* ]] || fail "intent-brief should cap at 2 skills: $o"
+o="$(ib c1 'adiciona um botao de compartilhar')"; [[ "$o" != *"session-preflight"* && "$o" != *"spec-driven-development"* ]] || fail "a skill must be demanded once per session: $o"
+ib c1 'adiciona um botao de compartilhar' >/dev/null; o="$(ib c1 'adiciona um botao de compartilhar')"; [[ "$o" != *"MANDATORY TRACK"* ]] || fail "nothing left to demand after the list is exhausted: $o"
+o="$(AGENT_KIT_MAX_SKILLS=5 ib c2 'adiciona um botao de compartilhar')"; [[ "$o" == *"incremental-implementation"*"test-driven-development"* ]] || fail "MAX_SKILLS knob: $o"
+o="$(ib c3 'o login quebrou')"; [[ "$o" == *"systematic-debug"*"test-driven-development"* ]] || fail "intent-brief Fixer skills: $o"
+o="$(AGENT_KIT_CONTEXT=off ib c4 'adiciona um botao de compartilhar')"; [[ "$o" != *"MANDATORY TRACK"* && "$o" == *"Likely mode: Builder"* ]] || fail "off mode must demand no skills: $o"
+out="$(AGENT_KIT_CONTEXT=full bash "$A/session-context.sh" compact < <(echo '{"session_id":"s"}'))"; [[ "$out" == *"MANDATORY TRACK"* ]] || fail "full mode keeps the old compact re-injection"
+out="$(AGENT_KIT_CONTEXT=off bash "$A/session-context.sh" startup < <(echo '{"session_id":"s"}'))"; [[ "$out" != *"MANDATORY TRACK"* && "$out" == *"context: off"* ]] || fail "off mode startup"
+python3 "$A/ctx.py" set off >/dev/null; [ "$(python3 "$A/ctx.py" mode)" = off ] || fail "ctx.py set"; [ "$(AGENT_KIT_CONTEXT=lean python3 "$A/ctx.py" mode)" = lean ] || fail "env beats the file"; python3 "$A/ctx.py" set lean >/dev/null
+# handoff injection is capped
+printf 'line\n%.0s' $(seq 1 200) > "$P/HANDOFF.md"; out="$(echo '{"session_id":"s"}' | bash "$A/session-context.sh" resume)"; [ "$(echo "$out" | grep -c '^line$')" -le 40 ] || fail "handoff not capped by lines"; rm -f "$P/HANDOFF.md"
+# breaker: two compactions inside the window open it; it blocks skills and warns; /clear (or reset) closes it
+python3 "$A/ctx.py" reset >/dev/null; for _ in 1 2; do echo '{"session_id":"b","trigger":"auto"}' | bash "$A/precompact.sh" >/dev/null; done
+[ "$(python3 "$A/ctx.py" breaker)" = open ] || fail "breaker should open after 2 compactions"
+out="$(echo '{"session_id":"b"}' | bash "$A/session-context.sh" compact)"; [[ "$out" == *"breaker OPEN"* && "$out" == *"/clear"* ]] || fail "breaker warning: $out"
+o="$(ib b1 'adiciona um botao de compartilhar')"; [[ "$o" != *"MANDATORY TRACK"* && "$o" == *"Compactions are looping"* ]] || fail "breaker must stop skill demands: $o"
+out="$(echo '{"session_id":"b"}' | bash "$A/precompact.sh")"; [[ "$out" == *"back-to-back"* ]] || fail "precompact breaker hint"
+echo '{"session_id":"b2"}' | bash "$A/session-context.sh" clear >/dev/null; python3 "$A/ctx.py" breaker >/dev/null && fail "/clear should close the breaker"
+python3 -c "import json;d=json.load(open('$P/.claude/settings.json'))['hooks']['SessionStart'];assert any(e.get('matcher')=='clear' for e in d)" || fail "clear matcher not wired"
+pass "context control (lean compact, skill cap + dedupe, modes, breaker)"
 for a in fixer-lite ci-watcher; do grep -q '^model: haiku' "$P/.claude/agents/$a.md" || fail "sub-agent $a not installed on the light model"; done
 python3 -c "import json;d=json.load(open('$P/.claude/settings.json'))['hooks'];assert 'track-gate.sh' in json.dumps(d['Stop'])" || fail "Stop hook not wired"
 grep -q 'track-gate.sh' "$ROOT/hooks/hooks.json" || fail "plugin Stop hook"

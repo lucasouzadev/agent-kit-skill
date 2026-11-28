@@ -27,6 +27,15 @@
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}\"/skills/agent-kit/assets/claude/session-context.sh compact"
           }
         ]
+      },
+      {
+        "matcher": "clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}\"/skills/agent-kit/assets/claude/session-context.sh clear"
+          }
+        ]
       }
     ],
     "PreCompact": [

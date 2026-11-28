@@ -51,10 +51,21 @@ roots=[os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or ".",".claude","skill
 roots=[r for r in roots if os.path.isdir(r)]
 have=lambda s: not roots or any(os.path.isfile(os.path.join(r,s,"SKILL.md")) for r in roots)
 req=[s for s in REQ.get(mode,[]) if have(s)]
+# Context control (ctx.py): at most MAX_SKILLS per prompt, each demanded once per session, none when the mode is
+# off or compactions are looping. Re-demanding the same skills every prompt is what refilled the context.
+brk=False
+try:
+    ctxpy=os.path.join(here,"ctx.py")
+    r=subprocess.run([sys.executable,ctxpy,"skills",sid or "",",".join(req)],capture_output=True,text=True,timeout=5)
+    if r.returncode==0: req=[x for x in r.stdout.strip().split(",") if x]
+    else: req=req[:2]
+    brk=subprocess.run([sys.executable,ctxpy,"breaker"],capture_output=True,text=True,timeout=5).returncode==0
+except Exception: req=req[:2]
+if brk: extra+=" Compactions are looping: load NO skills and read no whole files; tell the owner to run /clear and continue from the state file."
 if re.search(r"\b(pr|prs|pull request|merge|merg|branch|rebase|ramo|rama)\b",t): extra+=" The message touches PRs/branches/merges: run python3 .claude/agent-kit/repo_state.py before stating or suggesting anything about them."
 if re.search(r"\b(e2e|maestro|playwright|detox|simulador|simulator|emulador|emulator|testflight|apk|eas build|build (do|of the|del) app|app build|fluxos? de teste|test flows?|testes? (falh|quebr)|tests? (fail|break))",t) and have("e2e-flow"): extra+=" Builds/E2E: follow skill e2e-flow (python3 .claude/agent-kit/e2e_preflight.py first; all requirements in one block; never an empty result)."
 sk=", ".join(req)
-if req: extra=f" MANDATORY TRACK (docs/agents/standard/TRACK.md): load these skills with the Skill tool before the stage they serve: {sk}. Failures inside an approved task: self-heal without asking; after a push: ci-monitor in the background."+extra
+if req: extra=f" MANDATORY TRACK (docs/agents/standard/TRACK.md): load these skills with the Skill tool before the stage they serve (not again if already loaded): {sk}. Failures inside an approved task: self-heal without asking; after a push: ci-monitor in the background."+extra
 aud=""
 try: aud=open(os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or ".",".claude","agent-kit","audience")).read().strip().lower()
 except Exception: pass
