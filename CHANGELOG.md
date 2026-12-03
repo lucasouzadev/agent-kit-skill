@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.13.1 — 2026-12-03
+- **`ci-device-lab` `android-apk.yml`**: removed `android-actions/setup-android` v3, which fails on `ubuntu-latest` (ubuntu-26.04) with `Failed to find package 'tools'` before any build runs. The template now uses the Android SDK preinstalled on the hosted image (`ANDROID_HOME`) and fails early with a clear message if it is missing. Found running a Capacitor 8 app on ubuntu-26.04; troubleshooting row added.
+
 ## 1.13.0 — 2026-11-28
 - **Compaction loops fixed, and now controllable** (`ctx.py`, one control point). Cause: after every compaction `session-context.sh compact` re-injected the whole track and told the agent to reload AGENTS.md, the handoff and the stage skills, and `intent-brief` demanded up to 5 skills (~15k tokens) on **every** prompt with no memory of what it had asked before. The context refilled within 2–3 turns, compacted again, and the cycle repeated ("Autocompact is thrashing").
   - **Modes** — `full` (old behaviour), `lean` (new default), `off`. Precedence: env `AGENT_KIT_CONTEXT` > `.claude/agent-kit/context` > `lean`. `python3 .claude/agent-kit/ctx.py status | set <mode> | reset`.
