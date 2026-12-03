@@ -12,3 +12,4 @@
 | `pod install` fails on the runner | Xcode/CocoaPods version mismatch | pin `macos-<version>` and select Xcode with `sudo xcode-select -s /Applications/Xcode_<v>.app` |
 | OTA reached users but crashed | update needs native code the installed build lacks | runtime version policy per native change; ship a build first; validate on `preview` |
 | Secret printed in a log | `echo`/`set -x`/a tool's debug output | rotate the secret at the source now; remove the print; re-run |
+| `Warning: Failed to find package 'tools'` in a setup-android step | `android-actions/setup-android` v3 asks sdkmanager for the old `tools` package, gone from the SDK repository used by ubuntu-26.04 | drop the step and use the SDK the hosted image ships (`ANDROID_HOME`), as `android-apk.yml` does since 1.13.1 |
