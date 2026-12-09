@@ -12,7 +12,7 @@ Why: agents skip rules they only "read about". The track is short, numbered and 
 | 5 | **Self-heal** | Small defects inside the approved scope are fixed **without stopping or asking** (lighter model when available) | `self-heal` | Green, or a stop condition reported |
 | 6 | **Verify** | Self-review the diff; real checks; QUALITY-G2 states | `code-review-and-quality`, `pr-quality` | Every gate PASS / FAIL / BLOCKED / NOT RUN / N/A + evidence |
 | 7 | **Ship & watch** | `repo_state.py` again; push the feature branch; watch CI in the background (lighter model); self-heal red runs | `ci-monitor`, `git-workflow-and-versioning` | CI green, or FAIL with cause and next step |
-| 8 | **Close** | Reply (caveman), AUTOMATED vs PHYSICAL test list, replace the handoff | `handoff` | Handoff replaced |
+| 8 | **Close** | Reply in ≤ 15 lines with the learning lines (Cause / Choice / Concept); test list and state go to the PR and the handoff | `handoff` | Handoff replaced |
 
 ## Rules
 1. **No stage is optional.** N/A is allowed with a reason ("Plan: N/A — one-line typo fix, approved in the message").

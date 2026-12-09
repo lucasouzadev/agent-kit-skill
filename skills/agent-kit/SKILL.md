@@ -14,8 +14,8 @@ Principle: a short core loaded every session, everything else opened by task, an
 3. **Install** (after approval):
    `python3 ${CLAUDE_SKILL_DIR}/scripts/install.py <repo> [--public-ci] [--no-vendor] [--dry-run]`
    (`CLAUDE_SKILL_DIR` = this skill's folder; outside Claude Code use the path where the kit lives). Run with `--dry-run` first. Use `--no-vendor` when the agent-kit plugin is installed; vendor (default) when sessions run where plugins are not installed, e.g. cloud sessions or teammates.
-4. **Merge the track** when the repo already had `AGENTS.md`/`CLAUDE.md` (installer prints `hint … predates the mandatory track`): add AGENTS.md §0b + the self-heal line of §1 and the CLAUDE.md operating contract from `templates/`. Without them the hooks still enforce, but sub-agents in other tools will not see the track.
-5. **Fill** every `{{PLACEHOLDER}}` in `AGENTS.md` (project summary, commands, invariants, map, do-not-reopen, owner language, build rules). Keep it ≤ 120 lines.
+4. **Merge the track** when the repo already had `AGENTS.md`/`CLAUDE.md` (installer prints `hint … predates the mandatory track`): add §1–§3 of `templates/AGENTS.md` (work, reply, teach) and shorten `CLAUDE.md` to `templates/CLAUDE.md`, moving project detail out of the boot path. Without them the hooks still enforce, but sub-agents in other tools will not see the track.
+5. **Fill** every `{{PLACEHOLDER}}` in `AGENTS.md` (project summary, commands, invariants, map, do-not-reopen, owner language, build rules). Aim for ~40 lines: what does not fit goes to a doc listed in §4.
 6. **Resolve** every `SKIP` line by diffing by hand; keep project-specific variants of skills.
 7. **Handoff path** not at `HANDOFF.md` / `docs/agents/HANDOFF.md`? Write the paths (files or folders) to `.claude/agent-kit/handoff-paths`.
 8. **Verify:** `bash .claude/agent-kit/session-context.sh startup` prints the state; `.claude/settings.json` is valid JSON; relative links in new files resolve; no secret, personal data or canary value in the diff.

@@ -13,6 +13,6 @@ Always:
 - Present a plan and wait for the owner's explicit "yes" before the first edit, commit, migration, deploy or config change.
 - Ask before push to the default branch, force-push, deploy, real builds/releases, publishing, destructive SQL/infra, or printing a secret.
 - Compile every owner message into a private brief (goal, repo context, acceptance, constraints, mode); show only goal + acceptance.
-- Replies: ≤ 15 short lines, result first, in the owner's language. Evidence states: PASS / FAIL / BLOCKED / NOT RUN / N/A.
+- Replies: ≤ 15 short lines, result first, in the owner's language; after a change end with Cause / Choice / Concept, one sentence each. Evidence states: PASS / FAIL / BLOCKED / NOT RUN / N/A.
 - Update the handoff before the context fills; offer a continuation prompt when the owner says limits are near.
 - Never write secrets or the owner's form of address into files, commits or PRs.

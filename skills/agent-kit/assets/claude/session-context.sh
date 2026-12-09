@@ -44,6 +44,7 @@ if [ "$cmode" = off ] || { [ "$event" = compact ] && { [ "$cmode" != full ] || [
   # because telling the agent to reload everything is what refills the context and compacts again.
   echo "[agent-kit] session ${event} (context: ${cmode}${brk:+, compaction breaker OPEN})."
   if [ "$event" = compact ]; then
+    echo "Replies: at most 15 short lines; after a change, the Cause / Choice / Concept lines."
     git rev-parse --git-dir >/dev/null 2>&1 && echo "branch: $(git branch --show-current 2>/dev/null)  dirty files: $(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
     sh="$(state_hint)"; echo "State file: ${sh:-none yet (write HANDOFF.md before the next compaction)} (read it only if the next step needs it; recorded approvals live there)."
     echo "Do NOT reload skills, AGENTS.md or files the summary already covers; read line ranges only, search before reading. Re-check recorded approvals before writing anything."
@@ -53,7 +54,7 @@ if [ "$cmode" = off ] || { [ "$event" = compact ] && { [ "$cmode" != full ] || [
   fi
   exit 0
 fi
-echo "[agent-kit] session ${event}. Rules: AGENTS.md (approval gate, caveman ≤15 lines, evidence states)."
+echo "[agent-kit] session ${event}. Rules: AGENTS.md (approval gate, evidence states). Replies: at most 15 short lines, result first; after a change end with three one-sentence lines: Cause, Choice, Concept (pt: Causa / Escolha / Conceito)."
 # The mandatory track (docs/agents/standard/TRACK.md). Printed on every start/resume (after a compaction the lean
 # branch above prints a pointer instead: re-dumping it made the context refill and loop). Keep it at 5 lines.
 cat <<'TRACK'

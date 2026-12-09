@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/lucasouzadev/agent-kit-skill/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/lucasouzadev/agent-kit-skill/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-1.12.0-orange.svg"></a>
+  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-1.14.0-orange.svg"></a>
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757.svg">
   <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-52-6b5bff.svg">
   <img alt="Works with AGENTS.md" src="https://img.shields.io/badge/AGENTS.md-compatible-2ea44f.svg">
@@ -26,7 +26,7 @@ Distilled from production repositories (web + BaaS, React Native/Expo, native iO
 - **Agents skip the process.** A long `CLAUDE.md` is read once and forgotten; skills are "suggestions". → A short track, injected on every session start (not re-dumped after compactions: lean by default, `ctx.py` to tune, breaker against compaction loops), with the required skills named per task and a gate at the end of each turn.
 - **Agents stop for trivia.** "The simulator crashed, may I restart it?" ten times a session. → A pre-approved **self-heal envelope**: small, reversible, in-scope defects are fixed without asking, delegated to a cheaper model.
 - **"Done" without proof; red PRs left behind.** → Evidence states (PASS / FAIL / BLOCKED / NOT RUN / N/A) and a background **CI watcher** after every push.
-- **Boot cost and noise.** → ≤ 120-line `AGENTS.md`, everything else on demand; terse `caveman` replies; early, lossless compaction.
+- **Boot cost and noise.** → ~40-line `AGENTS.md`, everything else on demand; replies of at most 15 lines; early, lossless compaction.
 
 ## The mandatory track
 
@@ -48,11 +48,11 @@ Full text: [`TRACK.md`](skills/agent-kit/standard/TRACK.md). `AGENTS.md` overrid
 
 | Layer | Mechanism | What it does |
 |---|---|---|
-| Always loaded | `AGENTS.md` §0b + `CLAUDE.md` operating contract | The track and the self-heal pre-approval are in the entry points every agent and sub-agent loads |
+| Always loaded | `AGENTS.md` (~40 lines, the same for every tool) | The track and the self-heal pre-approval are in the entry points every agent and sub-agent loads |
 | `SessionStart` hook | `session-context.sh` | Prints branch, commits, handoff **and the track** on startup and resume; after a compaction only a lean pointer (see `ctx.py`) |
 | `UserPromptSubmit` hook | `intent-brief.sh` | Detects the mode (en/pt/es) and names the **skills to load before acting** (only those installed) |
 | `PreToolUse` hooks | `action-guard.sh`, `pr-gate.sh` | Asks before pushes to main, deploys, store builds, destructive SQL, secret reads; blocks PRs whose body fails the quality check |
-| `Stop` hook | `track-gate.sh` | Sends the turn back once (never loops) when it changed files without **evidence states**, suggested a **PR/branch/merge action without checking the repository** (`repo_state.py`), or ended with a **decision in prose instead of AskUserQuestion** |
+| `Stop` hook | `track-gate.sh` | Sends the turn back once (never loops) when it changed files without **evidence states**, suggested a **PR/branch/merge action without checking the repository** (`repo_state.py`), ended with a **decision in prose instead of AskUserQuestion**, changed files without the **learning lines**, or ran **far past the 15-line limit** |
 | Sub-agents | `fixer-lite`, `ci-watcher` (`model: haiku`) | Mechanical heals and CI watching run on a light model, in the background |
 | Other tools | `NO-HOOKS.md`, Cursor rule | The same duties, done by hand |
 
@@ -80,7 +80,7 @@ grep -rn '{{' /path/to/repo/AGENTS.md                                           
 ```
 Use **either** the plugin hooks or the vendored hooks in a repo, not both. Options: `--profile lite|standard|full` · `--pr-quality local|ci` · `--cursor` · `--with-guard` · `.claude/agent-kit/overrides` · `.claude/agent-kit/skip-skills`. Re-running updates only files the kit wrote and you did not edit (hash manifest); existing `AGENTS.md`/`CLAUDE.md` are kept and the installer prints a `hint` to merge the track sections.
 
-**Upgrading from ≤ 1.8?** Re-run the installer (hooks, docs, sub-agents and skills refresh), then merge §0b and the self-heal line into your `AGENTS.md` and the operating contract into `CLAUDE.md` from [`templates/`](skills/agent-kit/templates/).
+**Upgrading from ≤ 1.8?** Re-run the installer (hooks, docs, sub-agents and skills refresh), then merge §1–§3 into your `AGENTS.md` from [`templates/`](skills/agent-kit/templates/).
 
 ## Skills
 
@@ -164,7 +164,7 @@ No `/commands`, no prompts. On the first message of a project the agent greets i
 
 **Does the CI watcher cost a lot?** It runs on `haiku` and spends most of its time in a polling script; the main agent is not blocked.
 
-**Can I turn a gate off?** `AGENT_KIT_TRACK_GATE=0`, `AGENT_KIT_GUARD=0`, or remove a hook from `.claude/settings.json`.
+**Can I turn a gate off?** `AGENT_KIT_TRACK_GATE=0` (evidence), `AGENT_KIT_LEARN_GATE=0` (learning lines), `AGENT_KIT_MAX_LINES=0` (reply length), `AGENT_KIT_GUARD=0`, or remove a hook from `.claude/settings.json`.
 
 ## Notes
 - `autoCompactWindow` / `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (100k–1M). If a Claude Code version ignores them from project settings, put them in `~/.claude/settings.json`.

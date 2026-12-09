@@ -71,6 +71,6 @@ try: aud=open(os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or ".",".claude"
 except Exception: pass
 if aud=="beginner": extra+=" Audience: beginner. Follow skill guide-for-beginners: plain words, no commands or jargon, you decide the technical details, one product question at a time, show results not code."
 elif aud!="dev": extra+=" If the owner writes in everyday words (no code, paths or jargon), follow skill guide-for-beginners: plain language, no commands, you decide the technical details, ask only product questions, show results not code; if they write like a developer, stay terse."
-print(f"[agent-kit] Before acting, silently compile the owner message into a brief (skill intent-compiler: goal, context from repo/handoff, acceptance, constraints, mode, skills, one blocking question at most). Likely mode: {mode}{" (no clear signal: infer it from the message and the repo)" if mode=="unknown" else ""}. Do not show the brief unless asked; restate only goal + acceptance in one line when non-trivial.{extra}")
+print(f"[agent-kit] Before acting, silently compile the owner message into a brief (skill intent-compiler: goal, context from repo/handoff, acceptance, constraints, mode, skills, one blocking question at most). Likely mode: {mode}{" (no clear signal: infer it from the message and the repo)" if mode=="unknown" else ""}. Reply in at most 15 short lines; after a change end with Cause / Choice / Concept, one sentence each. Do not show the brief unless asked; restate only goal + acceptance in one line when non-trivial.{extra}")
 '
 exit 0
