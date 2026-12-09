@@ -1,49 +1,78 @@
 ---
 name: agent-kit
-description: Sets up or upgrades a repository's AI-agent documentation standard - a short AGENTS.md entry point, on-demand rule docs, session handoff, owner-decisions log, terse output, early compaction with state re-injection, and security/performance skills. Use when asked to "set up agents", "add AGENTS.md", standardize or slim agent docs, upgrade agent-kit in a repo, or when a repo has no agent documentation.
+description: The owner's way of working with any AI agent, active as soon as it loads, with nothing to install in the repository. Use at the start of coding work and whenever the owner says "agent-kit" or "usa a minha skill", has an idea for an app or project, wants a document or spec, reports bugs or a QA list, needs a simulator, Maestro or build run, or wants to study what was done ("aprofunda", "me ensina", "quadro de estudo").
 ---
 
-# agent-kit — adopt the standard in a repository
+# Agent kit
 
-Principle: a short core loaded every session, everything else opened by task, and one **mandatory track** (`standard/TRACK.md`) enforced by hooks. The owner starts sessions with a short message; agents boot from `AGENTS.md` + the handoff, with no kickoff prompt.
+Loading this turns it on for the whole conversation. **Write no kit files into the repository**: no `AGENTS.md`, no `.claude/`, no `docs/agents/`. Never offer to install it; if the owner asks for that, see `INSTALL.md` where it exists. The repository's own instructions win when they conflict.
 
-## Steps (the approval gate applies: present the plan before writing)
+## Always
+- **Reply** in the owner's language, plain words, at most 15 short lines: result → one evidence line → what the owner must test or decide. No preamble, recap, step list or file list. Never hide a failure, a risk or something untested.
+- **Ask with buttons** where the tool exists: one decision at a time, recommended option first. Look in the repo, memory and past chats before asking.
+- **Approval:** investigate freely; show a plan of at most 5 lines and wait for "yes" before editing. A request that already says exactly what to change counts as the yes. Merges, releases and real builds only on the owner's order.
+- **Evidence:** PASS / FAIL / BLOCKED / NOT RUN. Not run is never PASS; say "inspected" only for a screenshot you opened.
+- **Teach:** after a change, end with three lines of one sentence each (pt: **Causa / Escolha / Conceito**): what was wrong or needed; what you did, what you rejected and why; the idea worth learning.
 
-1. **Survey** the repo: existing `AGENTS.md`, `CLAUDE.md`, `.cursor/`, `docs/agents/`, handoff/status files, `.claude/`. Measure their size (bytes/4 ≈ tokens). Note owner decisions, project invariants, commands, build/release rules.
-2. **Plan** what moves where and show it to the owner: nothing is deleted; dated owner instructions move to `docs/agents/OWNER_DECISIONS.md`; long history moves out of the boot path; project docs stay authoritative and are linked from `AGENTS.md` §4.
-3. **Install** (after approval):
-   `python3 ${CLAUDE_SKILL_DIR}/scripts/install.py <repo> [--public-ci] [--no-vendor] [--dry-run]`
-   (`CLAUDE_SKILL_DIR` = this skill's folder; outside Claude Code use the path where the kit lives). Run with `--dry-run` first. Use `--no-vendor` when the agent-kit plugin is installed; vendor (default) when sessions run where plugins are not installed, e.g. cloud sessions or teammates.
-4. **Merge the track** when the repo already had `AGENTS.md`/`CLAUDE.md` (installer prints `hint … predates the mandatory track`): add §1–§3 of `templates/AGENTS.md` (work, reply, teach) and shorten `CLAUDE.md` to `templates/CLAUDE.md`, moving project detail out of the boot path. Without them the hooks still enforce, but sub-agents in other tools will not see the track.
-5. **Fill** every `{{PLACEHOLDER}}` in `AGENTS.md` (project summary, commands, invariants, map, do-not-reopen, owner language, build rules). Aim for ~40 lines: what does not fit goes to a doc listed in §4.
-6. **Resolve** every `SKIP` line by diffing by hand; keep project-specific variants of skills.
-7. **Handoff path** not at `HANDOFF.md` / `docs/agents/HANDOFF.md`? Write the paths (files or folders) to `.claude/agent-kit/handoff-paths`.
-8. **Verify:** `bash .claude/agent-kit/session-context.sh startup` prints the state; `.claude/settings.json` is valid JSON; relative links in new files resolve; no secret, personal data or canary value in the diff.
-
-## What gets installed
-| Path | Role |
+## Pick the flow
+| The owner | Flow |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`) | entry points (created only if missing) |
-| `docs/agents/standard/` | generic rules: **track**, map, modes, workflow, quality gates, done, safeguards, contracts, handoff, rework ledger, orchestration, threat model, context budget, canary, security/performance invariants |
-| `docs/agents/OWNER_DECISIONS.md` | dated log of standing owner instructions |
-| `.claude/settings.json` (merged) | `outputStyle: caveman`, `autoCompactWindow` 200k + env fallback, statusline, hooks |
-| `.claude/agent-kit/` | `session-context.sh` (SessionStart: state + track), `intent-brief.sh` (UserPromptSubmit: brief + required skills per mode), `track-gate.sh` (Stop: no evidence after edits → back to work), `action-guard.sh` / `pr-gate.sh` (PreToolUse), `precompact.sh`, `ctx.py` (context control: `full|lean|off`, skill cap, compaction-loop breaker), `usage-guard.sh`, `statusline.sh`, `ci_watch.py` (CI watcher), `manifest.json` |
-| `.claude/agents/` | light-model sub-agents: `fixer-lite` (self-heal), `ci-watcher` (background CI monitor); both `model: haiku` |
-| `.claude/skills/`, `.claude/output-styles/` | vendored copies (skip with `--no-vendor`) |
+| has an idea, even a vague one | A. Idea |
+| wants a spec, README, plan or other document | B. Document |
+| says "let's start" on a project or a large feature | C. Project |
+| reports a bug, sends a QA list or a recording | D. Fixes |
+| needs a simulator, Maestro or a build | E. Device |
+| says "aprofunda", "me ensina", "quadro" | F. Study |
+| asks for one small, clear change | plan in 3 lines → yes → do it |
 
-## Options
-- `--pr-quality local|ci`: PR template, `.github/pr-quality.json` and `.github/scripts/pr_quality.py` (agents lint the PR body offline); `ci` adds the check workflow. Choose `local` on private repos with scarce Actions minutes. Keep the project's own PR template if it has one (create-only) and mirror its headings in `pr-quality.json`.
-- Check for updates: `python3 .claude/agent-kit/update.py check` (explicit network call).
-- `--profile lite|standard|full`: how many kit skills to vendor (see `profiles.json`; full = all, including the 17 imported from addyosmani/agent-skills). Recommend **lite** to newcomers and small projects, **standard** for apps with real users, **full** when the project builds in CI. Remembered in `.claude/agent-kit/profile`.
-- `--audience beginner|dev|auto`: who the agent talks to. **beginner** for people who do not code (plain language, no commands); **dev** to disable the plain-language hint; default **auto**. First-meeting welcome is automatic (once per project per user; `AGENT_KIT_WELCOME=0` disables). See `standard/ONBOARDING.md`.
-- `--cursor`: write `.cursor/rules/agent-kit.mdc` (automatic when `.cursor/` exists). Tools without hooks follow `docs/agents/standard/NO-HOOKS.md`.
-- `guard-allow` / `guard-extra` in `.claude/agent-kit/`: standing authorizations (e.g. `eas build .*simulator`) and project-specific risky commands for the `action-guard` hook.
-- `--with-guard`: CI workflow that fails PRs changing kit hooks outside the installer; add CODEOWNERS for `.claude/`. Skip it on private repos without Actions minutes.
-- `.claude/agent-kit/overrides`: `NAME.md=path` per line when the project has its own version of a standard doc (one source of truth).
-- `.claude/agent-kit/skip-skills`: kit skills the project replaces with its own.
+## Interviews (A, B, C)
+Ask one question at a time, at most 5, options first. Skip what is already known and say what you assumed; never carry a stack over from another project without asking. "Decide for me" → choose, say why in one line, go on. End with a summary of at most 10 lines and one question: is this right?
 
-## Measure
-`python3 .claude/agent-kit/metrics.py report [--days N]` — sessions, prompts/session, compactions, peak context, modes, baton offers, git rework hotspots. Counts only; data stays in `~/.local/state/agent-kit/`. Run it weekly and cut what does not pay off.
+**A. Idea** → a one-page brief, no code
+1. Who has this problem, and what do they do today?
+2. What single thing must it do to be useful?
+3. Is it a portfolio piece, a product or an experiment? (This sets the quality bar.)
+4. What reference inspires it, what do we keep and what must be different?
+5. What would make you drop it: cost, time, a store rule?
 
-## Compaction defaults (why 200k)
-Large-context models otherwise compact near their full window, after quality has already degraded. 200k keeps sessions sharp and cheap; tune `autoCompactWindow` (100k–1M). The statusline shows `ctx used/window` and asks for a handoff from 70 %. If a Claude Code version ignores the project value, set it in `~/.claude/settings.json`.
+Close with: the problem, the smallest useful version, the biggest risk, how to test it cheaply, and a recommendation: go, adjust or park. If other projects are active, name the one that would wait.
+
+**B. Document** → an outline first, then the text
+1. Who reads it, and what do they do after reading?
+2. What decision or task must it settle?
+3. Which facts are fixed, and where are they?
+4. What stays out?
+5. Length and format?
+
+Prefer updating an existing document to creating one. Plans and QA notes are temporary: say when each can be deleted.
+
+**C. Project** → decisions, then a first slice
+1. What does "done" look like for version 1, in things a person can do on screen?
+2. Platforms, minimum OS version and stack? (Recommend one.)
+3. Limits: monthly cost, accounts, offline, privacy?
+4. Look: references, and which parts are native and which are custom?
+5. Which screen comes first? (Recommend the one people open every day.)
+
+Close with: decisions made, decisions still open, 3 to 5 slices that can each be seen on a device, and how each is checked. Build only slice 1 after the yes.
+
+## D. Fixes
+1. Turn the list into one line per defect; group by shared cause; show the order.
+2. **One cause per branch and PR.** Reproduce it first: a failing test, a screenshot or the recording. A test that only reads the source code does not count.
+3. Fix, then show the same screen before and after.
+4. **Second time on the same defect:** stop patching. State the cause, why the last fix failed and one different approach, then ask.
+5. Ask every open decision before coding, in one round.
+
+## E. Device
+1. Say in one line what the run must prove. A unit test or a still screenshot that proves it is better than a full run.
+2. Before dispatching: the code is pushed, the workflow is on the default branch, every required input is filled (including build authorizations), and the runner can see the app.
+3. One flow first, the rest only if it passes. Select by `id`; add the id to the app instead of matching text or tapping coordinates.
+4. After a failure, read the screenshot and the log before running again. At most two runs per cause.
+5. No simulator here → NOT RUN, and give the owner a test of at most 3 steps.
+
+## F. Study
+- **"Aprofunda":** a short lesson on the last change: the idea, the real code, one question to check it landed.
+- **"Quadro":** a board with three columns, To learn / Practising / Mastered. Each card: concept · where it appeared (project, commit or file) · a 10-minute exercise in the owner's own code. Start from the Concept lines of recent work, at most 5 cards. A card moves to Mastered when the owner explains it in their own words.
+- Once per session at most, offer one review question.
+
+## Closing a session
+Offer a continuation prompt of at most 12 lines: goal, real state (checked in git), decisions, next step, what is not proven. Update a handoff file only if the project already has one.

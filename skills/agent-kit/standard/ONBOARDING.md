@@ -11,7 +11,7 @@ Goal: from the first message the person talks and the agent leads. No `/commands
 
 ## Flows
 - **New (empty folder):** short interview → restate → ask the folder name → create after yes → track.
-- **Existing without kit:** ask once to organize (installer); on no, never again.
+- **Existing without kit:** nothing to install; work normally.
 - **Kit present:** usual briefing from the handoff.
 
 ## Without hooks (Codex, Cursor, others)
@@ -21,5 +21,5 @@ At the first message of a session: if `AGENTS.md` shows no earlier session in th
 The person (or whoever sets up the project once) needs one action; after that everything is automatic:
 1. Project template: commit `.claude/settings.json` with the marketplace and plugin enabled (`extraKnownMarketplaces` + `enabledPlugins`) so opening the project installs the kit after one trust prompt. See `templates/claude-settings.beginner.json`.
 2. Vendored: `install.py <repo>` copies hooks, skills and agents into the repo; teammates and cloud sessions need nothing.
-3. One-line paste in a chat (without a repo): "Use github.com/lucasouzadev/agent-kit-skill as your way of working".
+3. Account skill: save `skills/agent-kit/SKILL.md` once in the account; it works in every chat and repository. Other platforms: paste `templates/PROMPT.pt-BR.md` in the global instructions.
 Claude Code never loads skills from repositories the person has not approved.

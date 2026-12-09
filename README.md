@@ -64,14 +64,26 @@ Full text: [`TRACK.md`](skills/agent-kit/standard/TRACK.md). `AGENTS.md` overrid
 
 ## Install
 
+**Once per account or machine, never per repository.**
+
+| Where | What to do once | Automatic checks (hooks) |
+|---|---|---|
+| Claude app and cloud sessions | save [`skills/agent-kit/SKILL.md`](skills/agent-kit/SKILL.md) as a skill in the account | no |
+| Claude Code on your computer | install the plugin below at user scope (the default) | yes |
+| Codex | paste [`PROMPT.pt-BR.md`](skills/agent-kit/templates/PROMPT.pt-BR.md) in `~/.codex/AGENTS.md` | no |
+| Anything else | paste the same prompt in the global or custom instructions | no |
+
+Cloud sessions do not load plugins from your machine. Writing the kit into a repository is optional and only worth it when a team or a cloud session must run the hooks.
+
+
 ### As a Claude Code plugin
 ```
 /plugin marketplace add lucasouzadev/agent-kit-skill
 /plugin install agent-kit@agent-kit
 ```
-Then, inside a repository: *"set up agent-kit in this repo"* — the `agent-kit` skill surveys the repo, proposes a plan and runs the installer with `--no-vendor`.
+That is all: it works in every repository, with nothing added to them.
 
-### Vendored into a repository (cloud sessions, teammates, other tools)
+### Optional: written into a repository (teams, hooks in cloud sessions)
 ```bash
 git clone https://github.com/lucasouzadev/agent-kit-skill
 python3 agent-kit-skill/skills/agent-kit/scripts/install.py /path/to/repo --dry-run
@@ -87,7 +99,7 @@ Use **either** the plugin hooks or the vendored hooks in a repo, not both. Optio
 **Workflow & session (kit)**
 | Skill | Role |
 |---|---|
-| `skills/agent-kit/` | setup skill: `templates/`, `standard/` docs, `assets/claude/` (settings, hooks, statusline), `scripts/install.py` |
+| `skills/agent-kit/` | the way of working, on as soon as it loads: interviews for ideas, documents and projects, fixes, device runs, study; also holds `templates/`, `standard/`, hooks and the optional installer (`INSTALL.md`) |
 | `skills/self-heal` | fix small in-scope defects without stopping or asking; simulator/emulator/cache playbook; delegates to `fixer-lite` |
 | `skills/e2e-flow` | one flow for builds/E2E/Maestro: repo preflight (`e2e_preflight.py`), all requirements up front, smoke before suite, read artifacts before re-running, classify, codify the fix, never an empty result |
 | `skills/ci-monitor` | watch Actions runs after each push on a light model (`ci-watcher`), classify, heal the feature branch |

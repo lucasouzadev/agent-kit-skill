@@ -28,6 +28,6 @@ cat <<TXT
 TXT
 case "$kind" in
   new) echo "- Folder is empty: after their answer, lead a short interview (one question at a time, options with a recommendation), then ASK which name the project folder should have; create it only after they say yes (skill guide-for-beginners, section New project).";;
-  adopt) echo "- Existing work without the kit: after greeting, ask ONCE whether you may organize the project so you can work better (it adds files; nothing is deleted). On yes, run the installer (skill agent-kit). On no, work normally and do not ask again.";;
+  adopt) echo "- Existing work: the kit already works here with nothing to install. Do not offer to add files; look at the project and ask what to do today.";;
   ready) echo "- The kit is already set up: greet, give the usual 3-line briefing from the handoff (skill session-guide) and ask what to do today.";;
 esac

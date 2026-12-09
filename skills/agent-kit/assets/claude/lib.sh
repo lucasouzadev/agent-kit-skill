@@ -12,3 +12,5 @@ ak_require_py() {
   echo "[agent-kit] Python 3 not found: this hook is inactive (install Python 3; on Windows use Git Bash or WSL)." >&2
   exit 0
 }
+# Path prefix of the kit's scripts as the agent should call them: the project's copy, or the plugin's own folder.
+ak_kit() { if [ -f "${CLAUDE_PROJECT_DIR:-.}/.claude/agent-kit/lib.sh" ]; then echo ".claude/agent-kit"; else echo "$here"; fi; }

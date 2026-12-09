@@ -6,7 +6,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/lib.sh"
 ak_require_py
 input="$(cat)"
-printf '%s' "$input" | HERE="$here" "$PY" -c '
+printf '%s' "$input" | HERE="$here" KITP="$(ak_kit)" "$PY" -c '
 import subprocess,os
 import json,sys,re
 try: d=json.load(sys.stdin) or {}
@@ -61,9 +61,10 @@ try:
     else: req=req[:2]
     brk=subprocess.run([sys.executable,ctxpy,"breaker"],capture_output=True,text=True,timeout=5).returncode==0
 except Exception: req=req[:2]
+if re.search(r"\b((nova|uma|minha) ideia|ideia (de|para|pra)|novo (projeto|app|site|jogo)|(comecar|iniciar|desenvolver|criar) (um |uma )?(novo |nova )?(projeto|app|aplicativo|site|jogo)|(escrever|criar|montar) (um |uma |a )?(documentacao|documento|spec|especificacao|readme)|(new|an?) (idea|project) |idea for|start (a|an|the) (new )?(project|app)|write (a|the) (doc|document|spec|readme)|nueva idea|nuevo proyecto)",t): extra+=" New idea, document or project: run the interview first (skill agent-kit, flows A/B/C): one question at a time, at most 5, no code before the summary is confirmed."
 if brk: extra+=" Compactions are looping: load NO skills and read no whole files; tell the owner to run /clear and continue from the state file."
-if re.search(r"\b(pr|prs|pull request|merge|merg|branch|rebase|ramo|rama)\b",t): extra+=" The message touches PRs/branches/merges: run python3 .claude/agent-kit/repo_state.py before stating or suggesting anything about them."
-if re.search(r"\b(e2e|maestro|playwright|detox|simulador|simulator|emulador|emulator|testflight|apk|eas build|build (do|of the|del) app|app build|fluxos? de teste|test flows?|testes? (falh|quebr)|tests? (fail|break))",t) and have("e2e-flow"): extra+=" Builds/E2E: follow skill e2e-flow (python3 .claude/agent-kit/e2e_preflight.py first; all requirements in one block; never an empty result)."
+if re.search(r"\b(pr|prs|pull request|merge|merg|branch|rebase|ramo|rama)\b",t): extra+=" The message touches PRs/branches/merges: run python3 "+os.environ.get("KITP",".claude/agent-kit")+"/repo_state.py before stating or suggesting anything about them."
+if re.search(r"\b(e2e|maestro|playwright|detox|simulador|simulator|emulador|emulator|testflight|apk|eas build|build (do|of the|del) app|app build|fluxos? de teste|test flows?|testes? (falh|quebr)|tests? (fail|break))",t) and have("e2e-flow"): extra+=" Builds/E2E: follow skill e2e-flow (python3 "+os.environ.get("KITP",".claude/agent-kit")+"/e2e_preflight.py first; all requirements in one block; never an empty result)."
 sk=", ".join(req)
 if req: extra=f" MANDATORY TRACK (docs/agents/standard/TRACK.md): load these skills with the Skill tool before the stage they serve (not again if already loaded): {sk}. Failures inside an approved task: self-heal without asking; after a push: ci-monitor in the background."+extra
 aud=""

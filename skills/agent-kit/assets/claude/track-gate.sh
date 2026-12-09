@@ -17,5 +17,5 @@ here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/lib.sh"
 ak_require_py
 input=""; [ -t 0 ] || input="$(cat 2>/dev/null)"
-printf '%s' "$input" | HERE="$here" "$PY" "$here/track_gate.py"
+printf '%s' "$input" | HERE="$here" KITP="$(ak_kit)" "$PY" "$here/track_gate.py"
 exit 0

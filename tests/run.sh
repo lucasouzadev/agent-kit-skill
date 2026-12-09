@@ -270,6 +270,19 @@ tr_ Edit "x"; [ -z "$(AGENT_KIT_TRACK_GATE=0 AGENT_KIT_LEARN_GATE=0 tg "$T/tr.js
 [ -z "$(echo '{"session_id":"s","transcript_path":"/nonexistent"}' | bash "$A/track-gate.sh")" ] || fail "track-gate must fail open"
 pass "mandatory track (banner, required skills, Stop gate, light sub-agents)"
 
+# plugin mode: hooks run from the plugin folder in a repository with no kit files
+PM="$T/plugmode"; mkdir -p "$PM" && git -C "$PM" init -q; H2="$KIT/assets/claude"
+o="$(echo '{"session_id":"pm"}' | CLAUDE_PROJECT_DIR="$PM" AGENT_KIT_WELCOME=0 bash "$H2/session-context.sh" startup)"
+[[ "$o" == *"Plugin mode"* && "$o" == *"No AGENTS.md"* && "$o" != *"python3 .claude/agent-kit"* ]] || fail "plugin banner: $o"
+[ -f "$(echo "$o" | grep -o 'Detail: .*TRACK.md' | sed 's/Detail: //')" ] || fail "plugin banner points to a TRACK.md that does not exist: $o"
+o="$(echo '{"session_id":"pm","prompt":"ja mergeou o PR?"}' | CLAUDE_PROJECT_DIR="$PM" bash "$H2/intent-brief.sh")"; f="$(echo "$o" | grep -oE 'python3 [^ ]*repo_state.py' | cut -d' ' -f2)"; [ -f "$f" ] || fail "plugin repo_state path: $o"
+[ -z "$(git -C "$PM" status --porcelain)" ] || fail "plugin mode must not write into the repository"
+echo rules > "$PM/AGENTS.md"; o="$(echo '{"session_id":"pm"}' | CLAUDE_PROJECT_DIR="$PM" AGENT_KIT_WELCOME=0 bash "$H2/session-context.sh" startup)"; [[ "$o" != *"No AGENTS.md"* ]] || fail "plugin banner must respect AGENTS.md"
+iv() { printf '{"session_id":"iv","prompt":"%s"}' "$1" | bash "$A/intent-brief.sh"; }
+for m in "tenho uma ideia de app para musicos" "quero desenvolver um novo projeto" "preciso escrever a documentacao da api" "i have an idea for a game"; do [[ "$(iv "$m")" == *"run the interview"* ]] || fail "interview hint missing: $m"; done
+for m in "o login quebrou" "adiciona um botao no projeto" "atualiza o titulo do documento"; do [[ "$(iv "$m")" != *"run the interview"* ]] || fail "interview hint too broad: $m"; done
+pass "plugin mode (no repository files, real paths) + interview hint"
+
 # ci_watch.py with a fake gh (green, defect, infra, no gh)
 FB="$T/fakegh"; mkdir -p "$FB"; cat > "$FB/gh" <<'GH'
 #!/usr/bin/env bash
@@ -308,7 +321,7 @@ W="$T/welcome"; mkdir -p "$W/empty" "$W/work" "$W/kit/.claude/agent-kit"; echo x
 wl() { CLAUDE_PROJECT_DIR="$1" AGENT_KIT_STATE="$T/wstate" bash "$A/welcome.sh"; }
 o="$(wl "$W/empty")"; [[ "$o" == *"project kind: new"* && "$o" == *"language of the owner's first message"* && "$o" == *"ASK which name the project folder"* ]] || fail "welcome new: $o"
 [ -z "$(wl "$W/empty")" ] || fail "welcome must show once per project"
-o="$(wl "$W/work")"; [[ "$o" == *"project kind: adopt"* && "$o" == *"ONCE"* ]] || fail "welcome adopt: $o"
+o="$(wl "$W/work")"; [[ "$o" == *"project kind: adopt"* && "$o" == *"Do not offer"* ]] || fail "welcome adopt: $o"
 o="$(wl "$W/kit")"; [[ "$o" == *"project kind: ready"* ]] || fail "welcome ready: $o"
 rm -rf "$T/wstate"; [ -z "$(AGENT_KIT_WELCOME=0 wl "$W/empty")" ] || fail "welcome opt-out"
 [ ! -e "$W/empty/.claude" ] && [ -z "$(ls -A "$W/empty")" ] || fail "welcome must not write into the project"

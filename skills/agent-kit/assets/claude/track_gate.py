@@ -78,7 +78,7 @@ looked = any(LOOKED.search(c) for c in cmds) or any("github" in n.lower() for n 
 if env("AGENT_KIT_REPO_GATE", "1") != "0" and REPO_ACT.search(last_text) and not looked:
     rules.append("repo")
     reasons.append("Your reply suggests a PR/branch/merge action but this turn never checked the real repository state. Run "
-                   "`python3 .claude/agent-kit/repo_state.py` (or git fetch + gh pr list / the GitHub MCP list_pull_requests), then rewrite the "
+                   f"`python3 {os.environ.get('KITP') or '.claude/agent-kit'}/repo_state.py` (or git fetch + gh pr list / the GitHub MCP list_pull_requests), then rewrite the "
                    "suggestion from the facts: never ask the owner to do what is already done (merged PR, existing branch, open PR).")
 tail = last_text.strip()[-500:]
 ASKY = re.compile(r"(quer que eu|voc[eê] prefere|prefere|devo |posso (seguir|abrir|fazer|criar)|qual (das|op[cç][aã]o|voc[eê])|escolh|do you want|want me to|should i|shall i|would you like|which (one|option)|do you prefer|¿?quieres|prefieres|te parece)", re.I)
