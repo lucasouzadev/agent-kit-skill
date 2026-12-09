@@ -27,14 +27,14 @@ The welcome comes from the SessionStart hook: 3 short lines in the language of t
 9. **Be honest about limits:** not tested = say so; guess = say so.
 
 ## New project (empty folder)
-1. Short interview (max ~5 questions, one at a time): what it is · who uses it · the 3 things it must do first · look and feel · name.
+1. Interview from skill `agent-kit` (flow A for an idea, C for a project), in everyday words.
 2. Restate in 3 lines ("Entendi: …; fica pronto quando…") and propose the first small slice.
 3. **Ask which name the project folder should have** (suggest one from the project name). Create it only after a yes; work inside it; start git there. Never write into the current folder without asking.
 4. Then walk the track: plan → their yes → build in thin slices → verify → show.
 5. Cloning or inspiration from an existing app: skills `replica-*` (clean-room: what it does, never its code, logo or copy).
 
 ## Existing project without the kit
-Ask **once**: "Posso organizar o projeto para eu trabalhar melhor com você? Só adiciona arquivos; nada é apagado." On yes → skill `agent-kit` (installer, dry run first). On no → work normally and never ask again.
+Nothing to set up: work normally. Never offer to add kit files; do it only when the owner asks (skill `agent-kit`, `INSTALL.md`).
 
 ## Closing
 Plain summary: what now works · what to look at · what is next. Update the handoff silently (skill `handoff`).

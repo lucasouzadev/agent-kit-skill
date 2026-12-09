@@ -3,7 +3,7 @@
 ## Budgets (targets, not laws — if exceeded, trimming is part of the task)
 | Item | Target |
 |---|---|
-| `AGENTS.md` / `CLAUDE.md` | ≤ 120 lines / ≤ 4k tokens |
+| `AGENTS.md` / `CLAUDE.md` | ~40 lines / ≤ 2k tokens |
 | Session state file | ≤ 1k tokens |
 | Any agent doc | ≤ 2k tokens; split or move history out of the boot path |
 | Skill body | ≤ 60 lines; detail in a referenced doc one level deep |

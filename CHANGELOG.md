@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.14.0 — 2026-12-09
+- **`AGENTS.md` core of ~40 lines** (was ~100): work, reply, teach, project. The same file drives every tool; `CLAUDE.md` keeps only what is Claude-specific. Why: rules were repeated in both files and tools without hooks got the longest version.
+- **Shorter replies, now checked.** The Stop gate used to ask for evidence per gate, a test list and the handoff, which made replies longer than the limit it lived next to. It now asks for one evidence line, and sends back a reply over 1.5x the limit (`AGENT_KIT_MAX_LINES`, default 15; `0` disables; code blocks do not count; skipped when the owner asks for detail). Why 1.5x: a Stop hook runs after the reply is shown, so a rewrite is read twice.
+- **Learning lines** (behaviour change): a turn that changed files ends with Cause / Choice / Concept, one sentence each, in the owner's language; "go deeper" ("aprofunda") asks for a short lesson. `AGENT_KIT_LEARN_GATE=0` disables; off for the `beginner` audience.
+- **Nothing to install per repository.** Skill `agent-kit` is now the way of working itself, on as soon as it loads, and no longer an installer (that moved to `INSTALL.md`). In plugin mode the hooks give the plugin's own paths (they pointed to `.claude/agent-kit/`, which does not exist there) and the welcome no longer offers to add files.
+- **Interviews** for an idea, a document or a project: at most 5 questions, one at a time, before any code. **Study** flow: short lessons and a study board. `templates/PROMPT.pt-BR.md` carries the same rules to other accounts and tools.
+- The limit and the learning lines are stated in the session banner and on each prompt, so plugin installs, which cannot set an output style, get them too.
+
 ## 1.13.1 — 2026-12-03
 - **`ci-device-lab` `android-apk.yml`**: removed `android-actions/setup-android` v3, which fails on `ubuntu-latest` (ubuntu-26.04) with `Failed to find package 'tools'` before any build runs. The template now uses the Android SDK preinstalled on the hosted image (`ANDROID_HOME`) and fails early with a clear message if it is missing. Found running a Capacitor 8 app on ubuntu-26.04; troubleshooting row added.
 

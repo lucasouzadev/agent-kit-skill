@@ -250,12 +250,38 @@ PYT
 tr_ Edit "Pronto, ajustei o botao."; [[ "$(tg "$T/tr.jsonl")" == *'"decision": "block"'* ]] || fail "track-gate let an edit close without evidence"
 [[ "$(tg "$T/tr.jsonl")" != *"botao"* ]] || fail "track-gate echoed transcript text"
 [ -z "$(tg "$T/tr.jsonl" 1)" ] || fail "track-gate must not loop (stop_hook_active)"
-tr_ Edit "Tests: PASS (npm test, 12 passed)"; [ -z "$(tg "$T/tr.jsonl")" ] || fail "track-gate blocked a reply with evidence"
+LL=$'\n**Causa:** a.\n**Escolha:** b.\n**Conceito:** c.'
+tr_ Edit "Tests: PASS (npm test, 12 passed)"; [[ "$(tg "$T/tr.jsonl")" == *"Causa / Escolha / Conceito"* ]] || fail "learn gate missed an edit without learning lines"
+[ -z "$(AGENT_KIT_LEARN_GATE=0 tg "$T/tr.jsonl")" ] || fail "learn gate opt-out"
+mkdir -p "$P/.claude/agent-kit"; echo beginner > "$P/.claude/agent-kit/audience"; [ -z "$(tg "$T/tr.jsonl")" ] || fail "learn gate must skip beginners"; rm "$P/.claude/agent-kit/audience"
+tr_ Edit "Tests: PASS"$'\nCause: a.\n- **Choice**: b.\n> Concept: c.'; [ -z "$(tg "$T/tr.jsonl")" ] || fail "learn gate: English labels"
+tr_ none "$(printf 'linha %s\n' $(seq 1 22))"; [ -z "$(tg "$T/tr.jsonl")" ] || fail "length gate must tolerate up to 1.5x"
+tr_ none "$(printf 'linha %s\n' $(seq 1 30))"; [[ "$(tg "$T/tr.jsonl")" == *"about 30 lines"* ]] || fail "length gate missed a long reply"
+[ -z "$(AGENT_KIT_MAX_LINES=0 tg "$T/tr.jsonl")" ] || fail "length gate opt-out"; [ -z "$(AGENT_KIT_MAX_LINES=40 tg "$T/tr.jsonl")" ] || fail "length gate limit knob"
+sed -i.bak 's/faz o ajuste/aprofunda isso/' "$T/tr.jsonl"; [ -z "$(tg "$T/tr.jsonl")" ] || fail "length gate must allow detail the owner asked for"
+sed -i.bak 's/aprofunda isso/ajusta a tela de detalhes/' "$T/tr.jsonl"; [ -n "$(tg "$T/tr.jsonl")" ] || fail "a screen called detalhes is not a request for detail"
+tr_ none "$(printf 'x%.0s' $(seq 1 2600))"; [[ "$(tg "$T/tr.jsonl")" == *"about 26 lines"* ]] || fail "length gate must wrap long paragraphs"
+tr_ none "$(echo '```'; printf 'code %s\n' $(seq 1 60); echo '```')"; [ -z "$(tg "$T/tr.jsonl")" ] || fail "length gate must ignore code blocks"
+[ "$(wc -l < "$KIT/templates/AGENTS.md")" -le 40 ] || fail "AGENTS.md core over 40 lines"
+tr_ Edit "Tests: PASS (npm test, 12 passed)$LL"; [ -z "$(tg "$T/tr.jsonl")" ] || fail "track-gate blocked a reply with evidence"
 tr_ none "Plano: ..."; [ -z "$(tg "$T/tr.jsonl")" ] || fail "track-gate blocked a turn without edits"
 tr_ Bash "Commit feito."; [[ "$(tg "$T/tr.jsonl")" == *"block"* ]] || fail "track-gate missed a git commit"
-tr_ Edit "x"; [ -z "$(AGENT_KIT_TRACK_GATE=0 tg "$T/tr.jsonl")" ] || fail "track-gate opt-out"
+tr_ Edit "x"; [ -z "$(AGENT_KIT_TRACK_GATE=0 AGENT_KIT_LEARN_GATE=0 tg "$T/tr.jsonl")" ] || fail "track-gate opt-out"
 [ -z "$(echo '{"session_id":"s","transcript_path":"/nonexistent"}' | bash "$A/track-gate.sh")" ] || fail "track-gate must fail open"
 pass "mandatory track (banner, required skills, Stop gate, light sub-agents)"
+
+# plugin mode: hooks run from the plugin folder in a repository with no kit files
+PM="$T/plugmode"; mkdir -p "$PM" && git -C "$PM" init -q; H2="$KIT/assets/claude"
+o="$(echo '{"session_id":"pm"}' | CLAUDE_PROJECT_DIR="$PM" AGENT_KIT_WELCOME=0 bash "$H2/session-context.sh" startup)"
+[[ "$o" == *"Plugin mode"* && "$o" == *"No AGENTS.md"* && "$o" != *"python3 .claude/agent-kit"* ]] || fail "plugin banner: $o"
+[ -f "$(echo "$o" | grep -o 'Detail: .*TRACK.md' | sed 's/Detail: //')" ] || fail "plugin banner points to a TRACK.md that does not exist: $o"
+o="$(echo '{"session_id":"pm","prompt":"ja mergeou o PR?"}' | CLAUDE_PROJECT_DIR="$PM" bash "$H2/intent-brief.sh")"; f="$(echo "$o" | grep -oE 'python3 [^ ]*repo_state.py' | cut -d' ' -f2)"; [ -f "$f" ] || fail "plugin repo_state path: $o"
+[ -z "$(git -C "$PM" status --porcelain)" ] || fail "plugin mode must not write into the repository"
+echo rules > "$PM/AGENTS.md"; o="$(echo '{"session_id":"pm"}' | CLAUDE_PROJECT_DIR="$PM" AGENT_KIT_WELCOME=0 bash "$H2/session-context.sh" startup)"; [[ "$o" != *"No AGENTS.md"* ]] || fail "plugin banner must respect AGENTS.md"
+iv() { printf '{"session_id":"iv","prompt":"%s"}' "$1" | bash "$A/intent-brief.sh"; }
+for m in "tenho uma ideia de app para musicos" "quero desenvolver um novo projeto" "preciso escrever a documentacao da api" "i have an idea for a game"; do [[ "$(iv "$m")" == *"run the interview"* ]] || fail "interview hint missing: $m"; done
+for m in "o login quebrou" "adiciona um botao no projeto" "atualiza o titulo do documento"; do [[ "$(iv "$m")" != *"run the interview"* ]] || fail "interview hint too broad: $m"; done
+pass "plugin mode (no repository files, real paths) + interview hint"
 
 # ci_watch.py with a fake gh (green, defect, infra, no gh)
 FB="$T/fakegh"; mkdir -p "$FB"; cat > "$FB/gh" <<'GH'
@@ -295,7 +321,7 @@ W="$T/welcome"; mkdir -p "$W/empty" "$W/work" "$W/kit/.claude/agent-kit"; echo x
 wl() { CLAUDE_PROJECT_DIR="$1" AGENT_KIT_STATE="$T/wstate" bash "$A/welcome.sh"; }
 o="$(wl "$W/empty")"; [[ "$o" == *"project kind: new"* && "$o" == *"language of the owner's first message"* && "$o" == *"ASK which name the project folder"* ]] || fail "welcome new: $o"
 [ -z "$(wl "$W/empty")" ] || fail "welcome must show once per project"
-o="$(wl "$W/work")"; [[ "$o" == *"project kind: adopt"* && "$o" == *"ONCE"* ]] || fail "welcome adopt: $o"
+o="$(wl "$W/work")"; [[ "$o" == *"project kind: adopt"* && "$o" == *"Do not offer"* ]] || fail "welcome adopt: $o"
 o="$(wl "$W/kit")"; [[ "$o" == *"project kind: ready"* ]] || fail "welcome ready: $o"
 rm -rf "$T/wstate"; [ -z "$(AGENT_KIT_WELCOME=0 wl "$W/empty")" ] || fail "welcome opt-out"
 [ ! -e "$W/empty/.claude" ] && [ -z "$(ls -A "$W/empty")" ] || fail "welcome must not write into the project"

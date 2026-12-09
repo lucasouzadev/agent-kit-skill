@@ -44,6 +44,7 @@ if [ "$cmode" = off ] || { [ "$event" = compact ] && { [ "$cmode" != full ] || [
   # because telling the agent to reload everything is what refills the context and compacts again.
   echo "[agent-kit] session ${event} (context: ${cmode}${brk:+, compaction breaker OPEN})."
   if [ "$event" = compact ]; then
+    echo "Replies: at most 15 short lines; after a change, the Cause / Choice / Concept lines."
     git rev-parse --git-dir >/dev/null 2>&1 && echo "branch: $(git branch --show-current 2>/dev/null)  dirty files: $(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
     sh="$(state_hint)"; echo "State file: ${sh:-none yet (write HANDOFF.md before the next compaction)} (read it only if the next step needs it; recorded approvals live there)."
     echo "Do NOT reload skills, AGENTS.md or files the summary already covers; read line ranges only, search before reading. Re-check recorded approvals before writing anything."
@@ -53,18 +54,25 @@ if [ "$cmode" = off ] || { [ "$event" = compact ] && { [ "$cmode" != full ] || [
   fi
   exit 0
 fi
-echo "[agent-kit] session ${event}. Rules: AGENTS.md (approval gate, caveman ≤15 lines, evidence states)."
+echo "[agent-kit] session ${event}. Rules: AGENTS.md (approval gate, evidence states). Replies: at most 15 short lines, result first; after a change end with three one-sentence lines: Cause, Choice, Concept (pt: Causa / Escolha / Conceito)."
+KITP="$(ak_kit)"; STD=docs/agents/standard; [ -d "$STD" ] || STD="$(cd "$here/../../standard" 2>/dev/null && pwd || echo docs/agents/standard)"
 # The mandatory track (docs/agents/standard/TRACK.md). Printed on every start/resume (after a compaction the lean
 # branch above prints a pointer instead: re-dumping it made the context refill and loop). Keep it at 5 lines.
-cat <<'TRACK'
+cat <<TRACK
 [agent-kit] MANDATORY TRACK — every task, in order; a stage may be N/A only with a reason:
   0 Boot (AGENTS.md + handoff) → 1 Brief (skill intent-compiler) → 2 Plan/G1 (session-preflight; spec/plan or systematic-debug)
   → 3 Owner "yes" (record it) → 4 Build in slices, test first → 5 Self-heal small in-scope failures WITHOUT asking (skill self-heal, sub-agent fixer-lite)
   → 6 Verify/G2 (evidence states) → 7 Push feature branch + watch CI in background (skill ci-monitor, sub-agent ci-watcher) → 8 Close (handoff, test list).
-  Load the named skill before each stage (Skill tool). AGENTS.md overrides any skill. Detail: docs/agents/standard/TRACK.md
-  Before suggesting any PR/merge/branch action: python3 .claude/agent-kit/repo_state.py (never ask for what is already done).
+  Load the named skill before each stage (Skill tool). AGENTS.md overrides any skill. Detail: $STD/TRACK.md
+  Before suggesting any PR/merge/branch action: python3 "$KITP/repo_state.py" (never ask for what is already done).
   Owner decisions: AskUserQuestion tool, never options in prose. Builds/E2E/Maestro: skill e2e-flow, e2e_preflight.py first.
 TRACK
+# Plugin install: nothing of the kit is in the project. Say where the files are, and carry the rules a repository
+# without AGENTS.md would otherwise miss, so the owner never has to set anything up per repository.
+if [ "$KITP" = "$here" ]; then
+  echo "[agent-kit] Plugin mode, nothing installed in this repository; do not offer to install. Where a skill says .claude/agent-kit/ use $here/; docs/agents/standard/ is $STD/."
+  [ -f AGENTS.md ] || { echo "[agent-kit] No AGENTS.md here: follow skill agent-kit (flows, interviews, fixes, device runs, study)."; }
+fi
 [ "$event" = startup ] && [ -f "$here/welcome.sh" ] && bash "$here/welcome.sh"
 [ "$event" = startup ] && echo "[agent-kit] Canary: use the form of address the owner gives in this session; if none yet, ask once (skip this for a person who writes in everyday words: do not mention it)."
 if git rev-parse --git-dir >/dev/null 2>&1; then

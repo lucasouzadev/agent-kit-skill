@@ -6,7 +6,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/lib.sh"
 ak_require_py
 input="$(cat)"
-printf '%s' "$input" | HERE="$here" "$PY" -c '
+printf '%s' "$input" | HERE="$here" KITP="$(ak_kit)" "$PY" -c '
 import subprocess,os
 import json,sys,re
 try: d=json.load(sys.stdin) or {}
@@ -61,9 +61,10 @@ try:
     else: req=req[:2]
     brk=subprocess.run([sys.executable,ctxpy,"breaker"],capture_output=True,text=True,timeout=5).returncode==0
 except Exception: req=req[:2]
+if re.search(r"\b((nova|uma|minha) ideia|ideia (de|para|pra)|novo (projeto|app|site|jogo)|(comecar|iniciar|desenvolver|criar) (um |uma )?(novo |nova )?(projeto|app|aplicativo|site|jogo)|(escrever|criar|montar) (um |uma |a )?(documentacao|documento|spec|especificacao|readme)|(new|an?) (idea|project) |idea for|start (a|an|the) (new )?(project|app)|write (a|the) (doc|document|spec|readme)|nueva idea|nuevo proyecto)",t): extra+=" New idea, document or project: run the interview first (skill agent-kit, flows A/B/C): one question at a time, at most 5, no code before the summary is confirmed."
 if brk: extra+=" Compactions are looping: load NO skills and read no whole files; tell the owner to run /clear and continue from the state file."
-if re.search(r"\b(pr|prs|pull request|merge|merg|branch|rebase|ramo|rama)\b",t): extra+=" The message touches PRs/branches/merges: run python3 .claude/agent-kit/repo_state.py before stating or suggesting anything about them."
-if re.search(r"\b(e2e|maestro|playwright|detox|simulador|simulator|emulador|emulator|testflight|apk|eas build|build (do|of the|del) app|app build|fluxos? de teste|test flows?|testes? (falh|quebr)|tests? (fail|break))",t) and have("e2e-flow"): extra+=" Builds/E2E: follow skill e2e-flow (python3 .claude/agent-kit/e2e_preflight.py first; all requirements in one block; never an empty result)."
+if re.search(r"\b(pr|prs|pull request|merge|merg|branch|rebase|ramo|rama)\b",t): extra+=" The message touches PRs/branches/merges: run python3 "+os.environ.get("KITP",".claude/agent-kit")+"/repo_state.py before stating or suggesting anything about them."
+if re.search(r"\b(e2e|maestro|playwright|detox|simulador|simulator|emulador|emulator|testflight|apk|eas build|build (do|of the|del) app|app build|fluxos? de teste|test flows?|testes? (falh|quebr)|tests? (fail|break))",t) and have("e2e-flow"): extra+=" Builds/E2E: follow skill e2e-flow (python3 "+os.environ.get("KITP",".claude/agent-kit")+"/e2e_preflight.py first; all requirements in one block; never an empty result)."
 sk=", ".join(req)
 if req: extra=f" MANDATORY TRACK (docs/agents/standard/TRACK.md): load these skills with the Skill tool before the stage they serve (not again if already loaded): {sk}. Failures inside an approved task: self-heal without asking; after a push: ci-monitor in the background."+extra
 aud=""
@@ -71,6 +72,6 @@ try: aud=open(os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or ".",".claude"
 except Exception: pass
 if aud=="beginner": extra+=" Audience: beginner. Follow skill guide-for-beginners: plain words, no commands or jargon, you decide the technical details, one product question at a time, show results not code."
 elif aud!="dev": extra+=" If the owner writes in everyday words (no code, paths or jargon), follow skill guide-for-beginners: plain language, no commands, you decide the technical details, ask only product questions, show results not code; if they write like a developer, stay terse."
-print(f"[agent-kit] Before acting, silently compile the owner message into a brief (skill intent-compiler: goal, context from repo/handoff, acceptance, constraints, mode, skills, one blocking question at most). Likely mode: {mode}{" (no clear signal: infer it from the message and the repo)" if mode=="unknown" else ""}. Do not show the brief unless asked; restate only goal + acceptance in one line when non-trivial.{extra}")
+print(f"[agent-kit] Before acting, silently compile the owner message into a brief (skill intent-compiler: goal, context from repo/handoff, acceptance, constraints, mode, skills, one blocking question at most). Likely mode: {mode}{" (no clear signal: infer it from the message and the repo)" if mode=="unknown" else ""}. Reply in at most 15 short lines; after a change end with Cause / Choice / Concept, one sentence each. Do not show the brief unless asked; restate only goal + acceptance in one line when non-trivial.{extra}")
 '
 exit 0

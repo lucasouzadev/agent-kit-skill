@@ -27,7 +27,7 @@ Self-review the diff, run the real checks, open and read screenshots, record PAS
 - After the push, watch CI in the background (skill `ci-monitor`, sub-agent `ci-watcher`); heal red runs on the feature branch.
 - Declare the delivery channel when the project has more than one (e.g. OTA / build / server).
 - Replace the handoff file (`HANDOFF-TEMPLATE.md`), update plan checkboxes, changelog if user-visible.
-- Reply to the owner in caveman form, ending with the AUTOMATED vs PHYSICAL test list.
+- Reply to the owner in caveman form, ending with the learning lines (`AGENTS.md` §3); the AUTOMATED vs PHYSICAL test list goes to the PR or the handoff.
 
 ## 6. Recurrence
 Same behaviour fixed before, or a fix failed: record the defect class in the project's rework ledger (`REWORK-LEDGER.md` template), name one owner module, add a guard test, and use `systematic-debug`. Two failed attempts on one item → stop and bring evidence plus a recommendation.

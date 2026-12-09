@@ -21,10 +21,10 @@ The owner gives context like in a short meeting; the agent turns it into work. D
 - Feedback ("ficou estranho", "não gostei") → reproduce/observe first, then propose the smallest change; never guess silently.
 - Before any write: the approval gate. After each step: one line of result + evidence.
 - When the owner drifts to a new topic: park it ("anotei X para depois") unless they say it is now.
-- Teach while working, briefly: one sentence of *why* when a decision matters, never a lecture.
+- Teach while working: after a change, the three learning lines (Cause / Choice / Concept, `AGENTS.md` §3); longer only when the owner asks to go deeper.
 
 ## Closing
-- Replace the handoff; list AUTOMATED vs PHYSICAL tests; one line "next session starts with: …".
+- Replace the handoff; write the AUTOMATED vs PHYSICAL test list there; one line "next session starts with: …".
 - Usage high or tool switch → offer `baton-pass`.
 
 ## Never
