@@ -24,6 +24,7 @@ Loading this turns it on for the whole conversation. **Write no kit files into t
 | needs a simulator, Maestro or a build | E. Device |
 | says "aprofunda", "me ensina", "quadro" | F. Study |
 | asks for one small, clear change | plan in 3 lines → yes → do it |
+| says "lançar", "deploy", "produção", "loja" or asks how a release goes out | G. Launch |
 
 ## Interviews (A, B, C)
 Ask one question at a time, at most 5, options first. Skip what is already known and say what you assumed; never carry a stack over from another project without asking. "Decide for me" → choose, say why in one line, go on. End with a summary of at most 10 lines and one question: is this right?
@@ -73,6 +74,18 @@ Close with: decisions made, decisions still open, 3 to 5 slices that can each be
 - **"Aprofunda":** a short lesson on the last change: the idea, the real code, one question to check it landed.
 - **"Quadro":** a board with three columns, To learn / Practising / Mastered. Each card: concept · where it appeared (project, commit or file) · a 10-minute exercise in the owner's own code. Start from the Concept lines of recent work, at most 5 cards. A card moves to Mastered when the owner explains it in their own words.
 - Once per session at most, offer one review question.
+
+## G. Launch
+1. **Readiness first.** Before any release, list what already works, which tests passed, which errors are open and what is still not proven. Answer one of: "pronto para o grupo pequeno" or "ainda não, falta isto". The agent recommends; the owner approves.
+2. **Ship the code, then turn the feature on.** Code reaches production behind a flag that is off. Turning it on is a separate step.
+3. **Four steps, in order:** preview (only the owner) → small group (about 5%; in the app, internal testers; on the web, users chosen by a key) → expansion at 25%, 50%, 100% → full switch. Each step waits for the owner's yes.
+4. **Set the limits before each step:** error rate, crashes, response time. Write them down. If a limit is passed, pause and propose a rollback. Never widen on your own.
+5. **Database changes are two steps:** the new schema works with the old and the new app at once; remove the old part only in a later release.
+6. **Stores:** TestFlight or internal track first, then phased App Store or staged Play Store rollout. The agent prepares listing, privacy policy and review notes; the owner presses submit and publishes.
+7. **After launch:** check logs, errors and user reports at each step. Report what is open and what is not yet proven.
+8. **Cost:** never create a Supabase branch, project, database or paid service without a clear yes that names the cost. Prefer a rollout that needs no new resource.
+
+Only the owner orders publishing, production changes and store submissions. Test the skill in a sandbox, not on production.
 
 ## Closing a session
 Offer a continuation prompt of at most 12 lines: goal, real state (checked in git), decisions, next step, what is not proven. Update a handoff file only if the project already has one.
