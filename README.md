@@ -120,6 +120,7 @@ Use **either** the plugin hooks or the vendored hooks in a repo, not both. Optio
 |---|---|
 | `skills/fundamentals-audit` | race, idempotency, client trust, separation, integration tests |
 | `skills/ux-check` | UX laws, states, a11y, responsiveness, UI performance |
+| `skills/native-ui-qa` | native UI QA round: reference parity, root cause per item, failing test first, simulator proof, honest evidence table |
 | `skills/security-core` · `identity-session` · `data-privacy` · `supply-chain` | OWASP Top 10:2025, ASVS 5.0, NIST SP 800-63-4, SSDF, SLSA |
 | `skills/performance-core` · `platform-security` | Core Web Vitals, Android vitals, Apple hangs; native, web, WebView, desktop |
 | `skills/ci-device-lab` | device lab in GitHub Actions: emulator, simulator, APK/TestFlight, Expo OTA/EAS, Maestro |
