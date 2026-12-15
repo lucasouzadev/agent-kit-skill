@@ -13,6 +13,7 @@ Honest record. "Static" = `actionlint` with `shellcheck` (workflow syntax, expre
 | `eas-build.yml` | clean | not yet |
 | `ios-testflight.yml` | clean | not yet |
 | scripts: `checkout-private-source.sh`, `install-deps.sh` | syntax checked | not yet |
+| script: `device-preflight.sh` | shellcheck clean | not yet (the iOS checks mirror a script used in the author's CI repo) |
 | scripts: `encrypt-artifact.mjs` / `decrypt-artifact.mjs` | round-trip and tamper tests in `tests/run.sh` | n/a |
 
 The patterns come from workflows that run in production in the author's own CI repositories; these templates are generalized copies and have not been re-run in their generic form.

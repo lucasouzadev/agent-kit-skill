@@ -101,7 +101,7 @@ Use **either** the plugin hooks or the vendored hooks in a repo, not both. Optio
 |---|---|
 | `skills/agent-kit/` | the way of working, on as soon as it loads: interviews for ideas, documents and projects, fixes, device runs, study; also holds `templates/`, `standard/`, hooks and the optional installer (`INSTALL.md`) |
 | `skills/self-heal` | fix small in-scope defects without stopping or asking; simulator/emulator/cache playbook; delegates to `fixer-lite` |
-| `skills/e2e-flow` | one flow for builds/E2E/Maestro: repo preflight (`e2e_preflight.py`), all requirements up front, smoke before suite, read artifacts before re-running, classify, codify the fix, never an empty result |
+| `skills/e2e-flow` | one flow for builds/E2E/Maestro: repo preflight (`e2e_preflight.py`: stale ids and texts, flows that end without a check), device preflight in seconds (language, app opens), all requirements up front, smoke before suite, read artifacts before re-running, classify, codify the fix, never an empty result |
 | `skills/ci-monitor` | watch Actions runs after each push on a light model (`ci-watcher`), classify, heal the feature branch |
 | `skills/guide-for-beginners` | chat for people who do not code: automatic first-meeting welcome in the person's language, no commands or jargon, the agent decides the technical, asks the folder name for a new project |
 | `skills/session-guide` | conversation-led sessions: briefing, goal restatement, one question at a time |

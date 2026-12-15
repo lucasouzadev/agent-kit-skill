@@ -44,8 +44,10 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys,os;d=json.load(sys.stdin)['devices'];n=os.environ['DEV'];c=[x['udid'] for k,v in d.items() if 'iOS' in k for x in v if n in x['name']];print(c[-1])")
           xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
+          # Seconds before minutes of flows: booted, language (vars.E2E_LOCALE, e.g. pt-BR), app installed and opening.
+          bash ci/scripts/device-preflight.sh ios "$UDID" "$APP_ID" ${E2E_LOCALE:+--locale "$E2E_LOCALE" --set-locale} --app "$APP"
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
-        env: { DEV: "${{ inputs.device }}" }
+        env: { DEV: "${{ inputs.device }}", APP_ID: "${{ vars.APP_ID }}", E2E_LOCALE: "${{ vars.E2E_LOCALE }}" }
       - name: Install Maestro
         run: curl -fsSL "https://get.maestro.mobile.dev" | bash && echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Run flows

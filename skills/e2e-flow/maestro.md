@@ -5,6 +5,9 @@
 - No id yet? Add one to the component in the same change; `e2e_preflight.py` checks every flow id exists in source.
 - Find what the screen really exposes: `maestro hierarchy` (or Maestro Studio) on the failing screen; compare with the flow.
 
+- Text selectors depend on the device language: pin it (`device-preflight.sh --locale … --set-locale`) or use ids.
+- End every flow with an assertion on its target screen; `# diagnostic` marks a screenshot-only flow (reported as EVIDENCE).
+
 ## Waiting
 - `extendedWaitUntil: { visible: { id: "home" }, timeout: 20000 }` after launches, navigation and network calls; never fixed sleeps.
 - `waitForAnimationToEnd` before asserting on animated screens; disable animations on Android CI (`disable-animations: true` / `adb shell settings put global animator_duration_scale 0`).
@@ -29,3 +32,5 @@
 | Fails only on second run | state | `clearState`, logout step, unique test data per run |
 | `appId` mismatch / app not found | env | flow appId vs bundle id / applicationId (preflight checks it) |
 | Empty report, no flows | env | wrong `FLOWS` path, all flows excluded by tags, CLI not installed; `run.sh` prints BLOCKED with the log tail |
+| Every text selector fails at once ("Hoje" not found, screen shows "Today") | env | device language differs from the flows: `device-preflight.sh --locale <lang> --set-locale` before the flows |
+| Flow PASS but the screenshot shows another screen | test | the flow ended on a tap; add an assertion on the target screen (preflight FAIL "final check") |

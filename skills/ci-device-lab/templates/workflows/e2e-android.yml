@@ -34,6 +34,8 @@ jobs:
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
           FLOWS: ${{ inputs.flows }}
           APP_ID: ${{ vars.APP_ID }}
+          E2E_LOCALE: ${{ vars.E2E_LOCALE }}   # the flows' language, e.g. pt-BR; empty = not checked
+          DEVICE: emulator-5554                # run.sh calls scripts/device-preflight.sh before any flow
           LOG_TAIL: "0"          # public repo: logs are public, keep 0; private repo: 15
         with:
           api-level: ${{ inputs.api_level }}
