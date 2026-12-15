@@ -364,21 +364,39 @@ o="$(cd "$RS" && PATH="$B" "$B/python" "$KIT/assets/claude/repo_state.py" --no-f
 [[ "$o" == *"default: main"* && "$o" == *"already in main by patch: 1/1"* && "$o" == *"ALREADY merged"* && "$o" == *"gh not logged in"* ]] || fail "repo_state: $o"
 EP="$T/ep"; mkdir -p "$EP/.maestro/sub" "$EP/src" && git -C "$EP" init -q
 echo '{"expo":{"ios":{"bundleIdentifier":"com.acme.app"}}}' > "$EP/app.json"; echo '{}' > "$EP/package.json"; echo '{}' > "$EP/package-lock.json"
-echo 'export const B = () => <Button testID="login-button" />' > "$EP/src/a.tsx"
-printf 'appId: com.acme.app\n---\n- launchApp\n- tapOn:\n    id: "login-button"\n- runFlow: sub/login.yaml\n' > "$EP/.maestro/01.yaml"; printf 'appId: com.acme.app\n---\n- inputText: ${E2E_EMAIL}\n' > "$EP/.maestro/sub/login.yaml"
+printf 'export const B = () => <Button testID="login-button" />\nexport const T = (t) => <Tab testID={`tab-${t}`}><Text>Hoje</Text></Tab>\n' > "$EP/src/a.tsx"
+printf 'appId: com.acme.app\n---\n- launchApp\n- tapOn:\n    id: "login-button"\n- runFlow: sub/login.yaml\n- tapOn: "Hoje"\n- assertVisible:\n    id: "tab-today"\n' > "$EP/.maestro/01.yaml"
+printf '# diagnostic: screenshots only\nappId: com.acme.app\n---\n- launchApp\n- tapOn: "Hoje"\n- takeScreenshot: d\n' > "$EP/.maestro/03.yaml"; printf 'appId: com.acme.app\n---\n- inputText: ${E2E_EMAIL}\n' > "$EP/.maestro/sub/login.yaml"
 o="$(cd "$EP" && python3 "$KIT/assets/claude/e2e_preflight.py")" || fail "preflight false alarm: $o"
 [[ "$o" == *"env E2E_EMAIL"* ]] || fail "preflight NEEDS: $o"
 printf 'appId: com.acme.wrong\n---\n- tapOn:\n    id: "ghost"\n- runFlow: sub/nope.yaml\n' > "$EP/.maestro/02.yaml"
 o="$(cd "$EP" && python3 "$KIT/assets/claude/e2e_preflight.py")" && fail "preflight passed a broken flow"
 [[ "$o" == *"FAIL  appId"* && "$o" == *"ghost"* && "$o" == *"sub/nope.yaml"* ]] || fail "preflight output: $o"
+rm "$EP/.maestro/02.yaml"; printf 'appId: com.acme.app\n---\n- launchApp\n- tapOn: "Today"\n' > "$EP/.maestro/04.yaml"
+o="$(cd "$EP" && python3 "$KIT/assets/claude/e2e_preflight.py")" && fail "preflight passed a stale text and a flow with no final check"
+[[ "$o" == *"FAIL  text selectors"*"'Today'"* && "$o" == *"FAIL  final check: 1 flow"*"04.yaml"* && "$o" != *"03.yaml"* && "$o" != *"tab-today"* ]] || fail "preflight text/final check: $o"
+rm "$EP/.maestro/04.yaml"
 MB="$T/fakemaestro"; mkdir -p "$MB"; printf '#!/usr/bin/env bash\necho "Flow not found or device offline"\nexit 1\n' > "$MB/maestro"; chmod +x "$MB/maestro"
 MR="$ROOT/skills/ci-device-lab/templates/maestro/run.sh"; rc=0
 o="$(cd "$T" && PATH="$MB:$PATH" RUNNER_TEMP="$T/mr" FLOWS="$T" PREFLIGHT=/nonexistent bash "$MR" android)" || rc=$?
 [ "$rc" = 3 ] && [[ "$o" == *"BLOCKED: no flow ran"* && "$o" == *"device offline"* ]] || fail "run.sh empty result ($rc): $o"
 o="$(cd "$T" && PATH="$MB:$PATH" RUNNER_TEMP="$T/mr2" FLOWS="$T" PREFLIGHT=/nonexistent LOG_TAIL=0 bash "$MR" android || true)"; [[ "$o" != *"device offline"* ]] || fail "LOG_TAIL=0 must hide logs (public repos)"
+DP="$T/dp.sh"; printf '#!/usr/bin/env bash\necho "PREFLIGHT FAIL language: device is en-US, flows expect pt-BR"\nexit 1\n' > "$DP"; rc=0
+o="$(cd "$T" && PATH="$MB:$PATH" RUNNER_TEMP="$T/mr3" FLOWS="$T" PREFLIGHT=/nonexistent DEVICE_PREFLIGHT="$DP" DEVICE=emu APP_ID=com.acme.app E2E_LOCALE=pt-BR bash "$MR" android)" || rc=$?
+[ "$rc" = 2 ] && [[ "$o" == *"PREFLIGHT FAIL language"* && "$o" == *"BLOCKED: device preflight"* && "$o" != *"device offline"* ]] || fail "run.sh device preflight ($rc): $o"
+MF="$T/mflows"; mkdir -p "$MF"; printf '# diagnostic\nappId: a\n---\n- launchApp\n' > "$MF/03-diag.yaml"; printf 'appId: a\n---\n- launchApp\n' > "$MF/01-ok.yaml"
+MB2="$T/fakemaestro2"; mkdir -p "$MB2"; cat > "$MB2/maestro" <<'FM'
+#!/usr/bin/env bash
+while [ $# -gt 0 ]; do case "$1" in --output) o="$2"; shift ;; --test-output-dir) d="$2"; shift ;; esac; shift; done
+mkdir -p "$d/shots"; : > "$d/shots/a.png"; : > "$d/shots/b.png"
+printf '<testsuites><testsuite><testcase name="01-ok"/><testcase name="03-diag"/><testcase name="05-bad"><failure message="Element not found: Hoje"/></testcase></testsuite></testsuites>' > "$o"; exit 1
+FM
+chmod +x "$MB2/maestro"
+o="$(PATH="$MB2:$PATH" RUNNER_TEMP="$T/mr4" FLOWS="$MF" PREFLIGHT=/nonexistent bash "$MR" ios || true)"
+[[ "$o" == *"PASS 01-ok"* && "$o" == *"EVIDENCE (prints only, nothing asserted) 03-diag"* && "$o" == *"FAIL 05-bad"* && "$o" == *"screenshots kept: 2"* ]] || fail "run.sh evidence/shots: $o"
 o="$(printf '{"session_id":"s","prompt":"os testes falharam no maestro, ja mergeou o PR?"}' | bash "$A/intent-brief.sh")"; [[ "$o" == *"e2e_preflight.py"* && "$o" == *"repo_state.py"* ]] || fail "intent-brief hints: $o"
 [[ "$(printf '{"session_id":"s","prompt":"adiciona um build de tela nova"}' | bash "$A/intent-brief.sh")" != *"e2e-flow"* ]] || fail "e2e hint too broad"
-pass "repo + ask gates, repo_state, e2e preflight, maestro never empty, hints"
+pass "repo + ask gates, repo_state, e2e preflight (texts, final check), device preflight, maestro never empty + evidence, hints"
 
 # docs stay in sync with the skills folder
 for s in "$ROOT"/skills/*/; do n="$(basename "$s")"; [ "$n" = agent-kit ] && continue; grep -qE "\`(skills/)?$n\`" "$ROOT/README.md" || fail "README does not list skill $n"; done

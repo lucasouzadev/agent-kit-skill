@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """agent-kit E2E / build preflight: checks the repository BEFORE a build or a Maestro run, so a run never
-fails for a reason the repo already shows (conflict, stale lockfile, wrong appId, selector that does not
-exist, missing sub-flow, env var nobody sets, workflow pointing at a missing path).
+fails for a reason the repo already shows (conflict, stale lockfile, wrong appId, an id or a text selector that
+does not exist in the app, a flow that ends without checking its result, missing sub-flow, env var nobody sets,
+workflow pointing at a missing path). The device itself (booted, language, app installed and opening) is
+checked by ci-device-lab's device-preflight.sh, in seconds, right before the flows.
 
   python3 .claude/agent-kit/e2e_preflight.py [--flows DIR] [--fetch]
 
@@ -122,10 +124,61 @@ def app_ids():
 def source_ids():
     found = set()
     pat = re.compile(r"""(?:testID|accessibilityIdentifier|testTag|data-testid|resource-id|nativeID)\s*[=:(]\s*\{?\s*["'`]([\w.:/\-]+)["'`]|@\+id/([\w]+)""")
+    tpl = re.compile(r"""(?:testID|accessibilityIdentifier|testTag|data-testid|nativeID)\s*[=:(]\s*\{?\s*`([\w.:/\-]+)\$\{""")
     for p in walk(".", SRC_EXT):
-        for a, b in pat.findall(read(p)):
+        t = read(p)
+        for a, b in pat.findall(t):
             found.add(a or b)
+        found |= {pre + "*" for pre in tpl.findall(t)}  # testID={`tab-${id}`} -> any id starting with "tab-"
     return found
+
+
+def id_known(sel, known):
+    return sel in known or any(k.endswith("*") and sel.startswith(k[:-1]) for k in known)
+
+
+TEXT_EXT = SRC_EXT + (".json", ".strings", ".xcstrings", ".arb", ".po", ".yml", ".yaml")
+ACTIONS = {"tapOn", "doubleTapOn", "longPressOn", "inputText", "inputRandomText", "eraseText", "swipe", "pressKey", "scroll",
+           "scrollUntilVisible", "back", "hideKeyboard", "launchApp", "openLink", "setLocation", "travel"}
+ASSERTS = {"assertVisible", "assertNotVisible", "extendedWaitUntil", "assertTrue", "assertWithAI", "assertNoDefectsWithAI"}
+REGEX_CHARS = set(".*+?[](){}|^$\\")
+
+
+def source_texts():
+    """Every quoted string and JSX text in app source and translation files: what a text selector can match."""
+    found = set()
+    q = re.compile(r"""(["'`])((?:\\.|(?!\1).){1,200}?)\1""")
+    jsx = re.compile(r">\s*([^<>{}\n]{1,200}?)\s*<")
+    for p in walk(".", TEXT_EXT):
+        if "/.maestro/" in p or "/maestro/" in p or p.startswith(("./.maestro", "./maestro", "./e2e")) or "/.github/" in p:
+            continue
+        t = read(p)
+        found |= {m[1] for m in q.findall(t)}
+        found |= {m.strip() for m in jsx.findall(t) if m.strip()}
+    return found
+
+
+def text_found(sel, texts):
+    if sel in texts:
+        return True
+    if any(c in REGEX_CHARS for c in sel):
+        try:
+            rx = re.compile(sel)
+        except re.error:
+            return True
+        return any(rx.fullmatch(t) or rx.search(t) for t in texts)
+    return False
+
+
+def top_steps(text):
+    """(line, command) for every top-level step after the --- separator."""
+    body = text.split("\n---", 1)[1] if "\n---" in text else text
+    out = []
+    for i, line in enumerate(body.splitlines()):
+        m = re.match(r"^- ([A-Za-z]+)", line)
+        if m:
+            out.append((i, m.group(1)))
+    return out
 
 
 def flow_checks(flows_dir):
@@ -136,6 +189,15 @@ def flow_checks(flows_dir):
             res("FAIL", "maestro flows", f"no flows in {flows_dir}")
         return
     ids, known = app_ids(), source_ids()
+    texts = source_texts()
+    subflows = set()
+    for f in flows:
+        for sub in re.findall(r"(?m)runFlow:\s*(?:\n\s*file:\s*)?['\"]?([\w./\-]+\.ya?ml)", read(f)):
+            subflows.add(os.path.normpath(os.path.join(os.path.dirname(f), sub)))
+    typed = set()
+    for f in flows:
+        typed |= set(re.findall(r"""inputText:\s*["']([^"']+)["']""", read(f)))
+    missing_texts, loose_texts, no_check = {}, {}, []
     env_in_repo = "\n".join(read(f) for f in glob.glob(".github/workflows/*.y*ml") + glob.glob("**/run.sh", recursive=True) + glob.glob(".maestro/config.yaml") + glob.glob(".env.example"))
     missing_ids, missing_runs, bad_app, text_sel, id_sel, placeholders, env_vars = {}, [], [], 0, 0, [], set()
     for f in flows:
@@ -145,12 +207,27 @@ def flow_checks(flows_dir):
             bad_app.append(f"{f}: {m.group(1)}")
         for sel in re.findall(r"""(?m)^\s*(?:-\s*)?(?:tapOn:\s*\{?\s*)?id:\s*["']?([\w.:/\-]+)["']?""", t):
             id_sel += 1
-            if known and sel not in known and not sel.startswith("${"):
+            if known and not id_known(sel, known) and not sel.startswith("${"):
                 missing_ids.setdefault(sel, f)
         text_sel += len(re.findall(r"""(?m)^\s*(?:-\s*)?(?:tapOn|assertVisible|assertNotVisible):\s*["'][^"']+["']|^\s*text:\s*["']""", t))
         for sub in re.findall(r"(?m)runFlow:\s*(?:\n\s*file:\s*)?['\"]?([\w./\-]+\.ya?ml)", t):
             if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(f), sub))):
                 missing_runs.append(f"{f} -> {sub}")
+        for ln in t.splitlines():
+            if "preflight: ignore" in ln:
+                continue
+            m2 = re.search(r"""^\s*(?:-\s*)?(?:text|tapOn|doubleTapOn|longPressOn|assertVisible|assertNotVisible|visible|notVisible):\s*["']([^"']+)["']""", ln)
+            if m2 and not m2.group(1).startswith("${") and m2.group(1) != ".*" and not text_found(m2.group(1), texts | typed) \
+                    and not any(m2.group(1) in t2 for t2 in typed):
+                is_rx = any(c in REGEX_CHARS for c in m2.group(1))
+                (loose_texts if is_rx else missing_texts).setdefault(m2.group(1), f)
+        head = "\n".join(t.splitlines()[:6])
+        if os.path.normpath(f) not in subflows and not re.search(r"(?m)^#\s*diagnostic", head):
+            steps = top_steps(t)
+            last_act = max((i for i, c in steps if c in ACTIONS), default=-1)
+            last_chk = max((i for i, c in steps if c in ASSERTS), default=-1)
+            if last_act > last_chk:
+                no_check.append(f)
         if re.search(r"""visible:\s*["']\.\*["']""", t):
             placeholders.append(f)
         env_vars |= set(re.findall(r"\$\{(\w+)\}", t))
@@ -162,8 +239,19 @@ def flow_checks(flows_dir):
             + ", ".join(f"{k} ({v})" for k, v in list(missing_ids.items())[:5]))
     elif id_sel:
         res("PASS", "selectors", f"{id_sel} id selector(s) found in source")
+    if missing_texts:
+        res("FAIL", "text selectors", f"{len(missing_texts)} text(s) used by flows but not in the app's source or translations (copy changed, "
+            "or the device shows another language): " + ", ".join(f"'{k}' ({v})" for k, v in list(missing_texts.items())[:5])
+            + ". Prefer an id; mark a system dialog line with '# preflight: ignore'")
+    if loose_texts:
+        res("WARN", "text selectors", f"{len(loose_texts)} pattern(s) match no literal text in source (fine when the text is built at "
+            "run time; check them): " + ", ".join(f"'{k}' ({v})" for k, v in list(loose_texts.items())[:3]))
+    if no_check:
+        res("FAIL", "final check", f"{len(no_check)} flow(s) end on an action with no assertion after it, so they can PASS on the wrong "
+            "screen: " + ", ".join(no_check[:5]) + ". Add an assertion (id first), or '# diagnostic' in the first lines of a screenshot-only flow")
     if text_sel and text_sel > id_sel:
-        res("WARN", "selectors", f"{text_sel} text selector(s) vs {id_sel} id: text breaks with copy/locale changes; prefer testID")
+        res("WARN", "selectors", f"{text_sel} text selector(s) vs {id_sel} id: text breaks with copy and with the device language; "
+            "prefer testID, and pin the simulator/emulator language (device-preflight.sh --locale)")
     if missing_runs:
         res("FAIL", "runFlow", "missing sub-flow file(s): " + "; ".join(missing_runs[:3]))
     if placeholders:
