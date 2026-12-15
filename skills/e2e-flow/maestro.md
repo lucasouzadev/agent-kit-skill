@@ -34,3 +34,6 @@
 | Empty report, no flows | env | wrong `FLOWS` path, all flows excluded by tags, CLI not installed; `run.sh` prints BLOCKED with the log tail |
 | Every text selector fails at once ("Hoje" not found, screen shows "Today") | env | device language differs from the flows: `device-preflight.sh --locale <lang> --set-locale` before the flows |
 | Flow PASS but the screenshot shows another screen | test | the flow ended on a tap; add an assertion on the target screen (preflight FAIL "final check") |
+| `iOS driver not ready in time` on a hosted runner | env | the app is fine; give the driver longer: `MAESTRO_DRIVER_STARTUP_TIMEOUT=180000` in the run step |
+| Waits on an id that is there for a moment only (loading shell) | test | wait on what stays: the selected tab (`id: tab-x, selected: true`) or the final content |
+| Text found in the source but not on screen (bundle name, module name) | test | the source has the word, the UI does not; assert an id of the screen instead |
