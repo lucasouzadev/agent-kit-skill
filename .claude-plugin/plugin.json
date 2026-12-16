@@ -1,0 +1,23 @@
+{
+  "name": "agent-kit",
+  "displayName": "Agent Kit",
+  "version": "1.17.0",
+  "description": "A way of working for AI coding agents, in one skill: one goal per session, a plan before edits, evidence for every claim (PASS, FAIL, NOT RUN), a flow per scenario (idea, spec, build, fixes, tests, review, performance, security, interface, back-end, audit, launch) and a short lesson after each change.",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "workflow",
+    "agent-skills",
+    "spec-driven-development",
+    "tdd",
+    "code-review",
+    "security",
+    "performance"
+  ],
+  "repository": "https://github.com/lucasouzadev/agent-kit-skill",
+  "homepage": "https://github.com/lucasouzadev/agent-kit-skill",
+  "author": {
+    "name": "agent-kit contributors"
+  },
+  "icon": ".claude-plugin/icon.png"
+}
