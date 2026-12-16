@@ -8,7 +8,7 @@ Ordem das imagens em todo carrossel: 01 → 06.
 | `instagram/stories-1080x1920/` | 1080×1920 | Stories (uma por dia ou em sequência) |
 | `instagram/foto-perfil-1080x1080.jpg` | 1080×1080 | Foto de perfil (o Instagram corta em círculo) |
 | `threads/post-carrossel-1080x1350/` | 1080×1350 | Post com várias imagens no Threads |
-| `linkedin/carrossel-documento-1080x1350.pdf` | 6 páginas | Carrossel do LinkedIn: "Adicionar documento" → envie o PDF |
+| `linkedin/carrossel-documento-1080x1350.pdf` | 6 páginas | Carrossel do LinkedIn: "Adicionar documento" → envie o PDF. Fora do repositório: gere com `node docs/brand/src/render.js` |
 | `linkedin/post-1200x1200/` | 1200×1200 | Post com uma ou várias imagens |
 | `linkedin/capa-perfil-1584x396.jpg` | 1584×396 | Imagem de capa do perfil |
 | `linkedin/imagem-link-1200x627.jpg` | 1200×627 | Post com link |

@@ -8,7 +8,7 @@ Image order in every carousel: 01 → 06.
 | `instagram/stories-1080x1920/` | 1080×1920 | Stories |
 | `instagram/profile-photo-1080x1080.jpg` | 1080×1080 | Profile photo (Instagram crops it to a circle) |
 | `threads/post-carousel-1080x1350/` | 1080×1350 | Multi-image Threads post |
-| `linkedin/carousel-document-1080x1350.pdf` | 6 pages | LinkedIn carousel: "Add a document" → upload the PDF |
+| `linkedin/carousel-document-1080x1350.pdf` | 6 pages | LinkedIn carousel: "Add a document" → upload the PDF. Not committed: run `node docs/brand/src/render.js` to make it |
 | `linkedin/post-1200x1200/` | 1200×1200 | Single or multi-image post |
 | `linkedin/profile-cover-1584x396.jpg` | 1584×396 | Profile background |
 | `linkedin/link-image-1200x627.jpg` | 1200×627 | Link post |
