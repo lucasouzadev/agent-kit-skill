@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Canary and approval gate back in the skill itself.** Why: repositories without the old in-repo `AGENTS.md` (plugin only) never asked for the canary and edited without a "yes" whenever the request named the change, so the same owner got a strict session in one repo and a silent one in another. `agent-kit` SKILL.md now states the canary rule and waits for "yes" even when the request names the change; the startup hook no longer skips the canary for people who write in everyday words.
 - **Ready for the Claude plugin directory.** README section "What it runs, stores and sends" (hooks are local and offline, the opt-in version check, the state folder, no telemetry); the two LinkedIn PDFs are no longer committed (binary files hold every version for a reviewer; `render.js` still makes them); skill count fixed to 54; `release.yml` also attaches the zip to a release created on github.com.
 
 ## 1.17.0 — 2026-12-16

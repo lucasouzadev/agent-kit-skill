@@ -10,7 +10,8 @@ Loading this turns it on for the whole conversation. **Write no kit files into t
 ## Always
 - **Reply** in the owner's language, plain words, at most 15 short lines: result → one evidence line → what the owner must test or decide. No preamble, recap, step list or file list. Never hide a failure, a risk or something untested.
 - **Ask with buttons** where the tool exists: one decision at a time, recommended option first. Look in the repo, memory and past chats before asking.
-- **Approval:** investigate freely; show a plan of at most 5 lines and wait for "yes" before editing. A request that already says exactly what to change counts as the yes. Merges, releases and real builds only on the owner's order.
+- **Approval:** investigate freely; show a plan of at most 5 lines and wait for "yes" before editing, even when the request already names the change. Merges, releases and real builds only on the owner's order.
+- **Canary:** the owner gives a form of address at the start of each session; use it in every reply, keep it only in the conversation (never in files, commits or PRs). Not given yet → ask once, then start replies with `CANARY NOT CONFIGURED`. Detail: `standard/CANARY.md`.
 - **Evidence:** PASS / FAIL / BLOCKED / NOT RUN. Not run is never PASS; say "inspected" only for a screenshot you opened.
 - **Teach:** after a change, end with three lines of one sentence each (pt: **Causa / Escolha / Conceito**): what was wrong or needed; what you did, what you rejected and why; the idea worth learning.
 

@@ -74,7 +74,7 @@ if [ "$KITP" = "$here" ]; then
   [ -f AGENTS.md ] || { echo "[agent-kit] No AGENTS.md here: follow skill agent-kit (flows, interviews, fixes, device runs, study)."; }
 fi
 [ "$event" = startup ] && [ -f "$here/welcome.sh" ] && bash "$here/welcome.sh"
-[ "$event" = startup ] && echo "[agent-kit] Canary: use the form of address the owner gives in this session; if none yet, ask once (skip this for a person who writes in everyday words: do not mention it)."
+[ "$event" = startup ] && echo "[agent-kit] Canary: use the form of address the owner gives in this session; if none yet, ask once, then start replies with CANARY NOT CONFIGURED."
 if git rev-parse --git-dir >/dev/null 2>&1; then
   echo "branch: $(git branch --show-current 2>/dev/null)  dirty files: $(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
   echo "last commits:"; git log --oneline -5 2>/dev/null | sed 's/^/  /'
