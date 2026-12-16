@@ -1,0 +1,22 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions: { contents: write }
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check the tag matches VERSION
+        run: |
+          v="$(cat skills/agent-kit/VERSION)"
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME does not match VERSION $v"; exit 1; }
+      - name: Build agent-kit.zip (the skill folder, for upload in the Claude app)
+        run: cd skills && zip -rq ../agent-kit.zip agent-kit
+      - name: Publish the release with the zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" agent-kit.zip --title "$GITHUB_REF_NAME" \
+            --notes "Install steps are in the README (Install). Changes are in CHANGELOG.md."

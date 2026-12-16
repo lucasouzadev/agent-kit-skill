@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.17.0 — 2026-12-16
+- **`agent-kit`: a flow for every kind of session, each with an end.** Why: the build loop (spec → clean session → test first → review → simplify) gave better results, but sessions on bugs, design, security or a whole-project look had no set order and no clear finish.
+  - New **Every session**: open with one *done when* line, one goal per session, close with evidence and `/clear`; continuation prompt once context passes half.
+  - New **Build loop**: spec in `SPEC.md`, clean session, failing test first, then security and interface checks when they apply, `/code-review` before `/simplify`.
+  - **D. Fixes** rewritten: a bug file per feature (`docs/bugs/<feature>.md`, deleted when every fix passes), when to fix in the same session or a fresh one, one cause per commit and one PR per bug file, and a second failure on the same defect means new information, not a new session.
+  - New flows, each ending in a **Done when** line: H. Tests, I. Review and cleanup, J. Performance, K. Security, L. Interface (including generic "AI look"), M. Back-end and infra, N. Audit. G. Launch is unchanged.
+- **Install in one step per app.** README: `npx skills add … --skill agent-kit` for Codex, Cursor and other agents; `agent-kit.zip` attached to each GitHub release for the Claude app and web (new `release.yml`, built on `v*` tags and checked against `VERSION`).
+
 ## 1.16.0 — 2026-12-15
 - **Device runs fail fast, in one line.** Why: sessions spent 20–40 minutes on a suite that failed flow after flow for one cause the repo or the device already showed (a simulator in English while the flows read Portuguese texts, a renamed tab), then ended with only an error report; and a flow that ended on a tap reported PASS on the wrong screen.
   - `e2e_preflight.py`: **text selectors** are checked against the app's strings and translation files (FAIL for a literal the app no longer has; WARN for a pattern that matches nothing; texts the flows type themselves count); **final check**: a flow that ends on an action with no assertion after it is a FAIL (sub-flows excluded; `# diagnostic` marks a screenshot-only flow); `testID={`tab-${id}`}` now covers every `tab-*` id.
