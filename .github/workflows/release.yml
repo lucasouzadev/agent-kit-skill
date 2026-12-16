@@ -18,5 +18,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" agent-kit.zip --title "$GITHUB_REF_NAME" \
-            --notes "Install steps are in the README (Install). Changes are in CHANGELOG.md."
+          # A release made on github.com creates the tag first; then only attach the zip.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" agent-kit.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" agent-kit.zip --title "$GITHUB_REF_NAME" \
+              --notes "Install steps are in the README (Install). Changes are in CHANGELOG.md."
+          fi

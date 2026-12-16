@@ -7,7 +7,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-1.17.0-orange.svg"></a>
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757.svg">
-  <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-52-6b5bff.svg">
+  <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-54-6b5bff.svg">
   <img alt="Works with AGENTS.md" src="https://img.shields.io/badge/AGENTS.md-compatible-2ea44f.svg">
   <img alt="Codex · Cursor" src="https://img.shields.io/badge/Codex%20%C2%B7%20Cursor-supported-555.svg">
 </p>
@@ -193,6 +193,15 @@ No `/commands`, no prompts. On the first message of a project the agent greets i
 - `autoCompactWindow` / `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (100k–1M). If a Claude Code version ignores them from project settings, put them in `~/.claude/settings.json`.
 - Plugins cannot set `outputStyle`, `env` or `statusLine`; the installer writes those to the project settings.
 - Canary: optional weak signal that the agent loaded the rules (a form of address used in every reply, never written to files).
+
+## What it runs, stores and sends
+Everything the plugin runs is readable source in this repository (bash and Python 3 standard library, no packages, no downloads at install).
+
+- **Hooks** (`hooks/hooks.json` → `skills/agent-kit/assets/claude/`): run locally with `bash` and `python3`. They read the hook input, the project's git state (`git status`, `git log`, `git branch`) and the project's handoff file, and print short text for the agent. They never send data over the network, with one opt-in exception below.
+- **Stored on your machine, outside the project:** `~/.local/state/agent-kit/` (or `$AGENT_KIT_STATE`) keeps counters and markers: hook rule ids and counts (never prompt or command text), compaction counts, which skills were loaded, a "welcome shown" marker and the cached latest version. `$TMPDIR/agent-kit-usage-*.json` caches plan usage when the optional status line is installed. Delete those folders to reset.
+- **Network:** none by default. `update.py check` fetches one file, `skills/agent-kit/VERSION` from `raw.githubusercontent.com/lucasouzadev/agent-kit-skill`, only when you run it or set `AGENT_KIT_AUTOCHECK=1` (then at most weekly at session start). It sends nothing but the request itself.
+- **Commands the agent may run when a skill asks** (not hooks, always visible in your session): `git fetch` in `repo_state.py`, the GitHub CLI `gh` (read-only) in `ci_watch.py`, and your project's own test, build and simulator commands. `action-guard.sh` asks before pushes to main, deploys, store builds, destructive SQL and secret reads.
+- **No telemetry, no analytics, no credentials read or sent.**
 
 ## Brand
 Banner, social images (PT/EN), launch copy and the generator live in [`docs/brand/`](docs/brand/README.md).

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Ready for the Claude plugin directory.** README section "What it runs, stores and sends" (hooks are local and offline, the opt-in version check, the state folder, no telemetry); the two LinkedIn PDFs are no longer committed (binary files hold every version for a reviewer; `render.js` still makes them); skill count fixed to 54; `release.yml` also attaches the zip to a release created on github.com.
+
 ## 1.17.0 — 2026-12-16
 - **`agent-kit`: a flow for every kind of session, each with an end.** Why: the build loop (spec → clean session → test first → review → simplify) gave better results, but sessions on bugs, design, security or a whole-project look had no set order and no clear finish.
   - New **Every session**: open with one *done when* line, one goal per session, close with evidence and `/clear`; continuation prompt once context passes half.
