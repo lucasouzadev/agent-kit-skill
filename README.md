@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/lucasouzadev/agent-kit-skill/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/lucasouzadev/agent-kit-skill/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-1.14.0-orange.svg"></a>
+  <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-1.17.0-orange.svg"></a>
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757.svg">
   <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-52-6b5bff.svg">
   <img alt="Works with AGENTS.md" src="https://img.shields.io/badge/AGENTS.md-compatible-2ea44f.svg">
@@ -68,10 +68,10 @@ Full text: [`TRACK.md`](skills/agent-kit/standard/TRACK.md). `AGENTS.md` overrid
 
 | Where | What to do once | Automatic checks (hooks) |
 |---|---|---|
-| Claude app and cloud sessions | save [`skills/agent-kit/SKILL.md`](skills/agent-kit/SKILL.md) as a skill in the account | no |
 | Claude Code on your computer | install the plugin below at user scope (the default) | yes |
-| Codex | paste [`PROMPT.pt-BR.md`](skills/agent-kit/templates/PROMPT.pt-BR.md) in `~/.codex/AGENTS.md` | no |
-| Anything else | paste the same prompt in the global or custom instructions | no |
+| Claude app and web (and cloud sessions) | download `agent-kit.zip` from the [latest release](https://github.com/lucasouzadev/agent-kit-skill/releases/latest) and upload it in the app's skills settings | no |
+| Codex, Cursor and other agents | `npx skills add lucasouzadev/agent-kit-skill --skill agent-kit` (asks which agents; add `-g` for every project) | no |
+| Anything else | paste [`PROMPT.pt-BR.md`](skills/agent-kit/templates/PROMPT.pt-BR.md) in the global or custom instructions | no |
 
 Cloud sessions do not load plugins from your machine. Writing the kit into a repository is optional and only worth it when a team or a cloud session must run the hooks.
 
@@ -81,7 +81,17 @@ Cloud sessions do not load plugins from your machine. Writing the kit into a rep
 /plugin marketplace add lucasouzadev/agent-kit-skill
 /plugin install agent-kit@agent-kit
 ```
-That is all: it works in every repository, with nothing added to them.
+That is all: it works in every repository, with nothing added to them. New versions arrive with `/plugin marketplace update agent-kit` (or automatically, if auto-update is on for this marketplace).
+
+### In other agents (Codex, Cursor, OpenCode…)
+```bash
+npx skills add lucasouzadev/agent-kit-skill --skill agent-kit        # this project
+npx skills add lucasouzadev/agent-kit-skill --skill agent-kit -g     # every project
+```
+Uses the open [`skills`](https://github.com/vercel-labs/skills) CLI (Node 22+). Leave out `--skill` to pick other skills from this repository. Run it again to update.
+
+### In the Claude app and on the web
+Download `agent-kit.zip` from the [latest release](https://github.com/lucasouzadev/agent-kit-skill/releases/latest), then upload it in the app's skills settings. To update, upload the new zip over the old skill. Each `v*` tag builds the zip (`.github/workflows/release.yml`).
 
 ### Optional: written into a repository (teams, hooks in cloud sessions)
 ```bash
