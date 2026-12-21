@@ -228,6 +228,9 @@ o="$(ib b1 'adiciona um botao de compartilhar')"; [[ "$o" != *"MANDATORY TRACK"*
 out="$(echo '{"session_id":"b"}' | bash "$A/precompact.sh")"; [[ "$out" == *"back-to-back"* ]] || fail "precompact breaker hint"
 echo '{"session_id":"b2"}' | bash "$A/session-context.sh" clear >/dev/null; python3 "$A/ctx.py" breaker >/dev/null && fail "/clear should close the breaker"
 python3 -c "import json;d=json.load(open('$P/.claude/settings.json'))['hooks']['SessionStart'];assert any(e.get('matcher')=='clear' for e in d)" || fail "clear matcher not wired"
+# canary reminder on every session event (startup, resume, compact, clear), never in off mode
+for ev in startup resume compact clear; do o="$(echo '{"session_id":"cn"}' | AGENT_KIT_WELCOME=0 bash "$A/session-context.sh" "$ev")"; [[ "$o" == *"Canary:"* ]] || fail "no canary reminder on $ev"; done
+o="$(echo '{"session_id":"cn"}' | AGENT_KIT_CONTEXT=off bash "$A/session-context.sh" compact)"; [[ "$o" != *"Canary:"* ]] || fail "off mode must stay one line"
 pass "context control (lean compact, skill cap + dedupe, modes, breaker)"
 for a in fixer-lite ci-watcher; do grep -q '^model: haiku' "$P/.claude/agents/$a.md" || fail "sub-agent $a not installed on the light model"; done
 python3 -c "import json;d=json.load(open('$P/.claude/settings.json'))['hooks'];assert 'track-gate.sh' in json.dumps(d['Stop'])" || fail "Stop hook not wired"

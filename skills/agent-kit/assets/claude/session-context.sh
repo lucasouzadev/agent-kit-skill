@@ -39,6 +39,9 @@ state_hint() {
   done
   for f in HANDOFF.md docs/agents/HANDOFF.md docs/HANDOFF.md; do [ -e "$f" ] && { echo "$f"; return; }; done
 }
+# Canary reminder (standard/CANARY.md) on every session event, not only startup: after /clear the conversation
+# holds no form of address, and after /compact or a resume the agent forgot to keep using it. Never the value itself.
+CANARY="[agent-kit] Canary: every reply contains the form of address the owner gave in this conversation, preferably as the first word; if none is in it (new session or after /clear), ask once, then start replies with CANARY NOT CONFIGURED."
 if [ "$cmode" = off ] || { [ "$event" = compact ] && { [ "$cmode" != full ] || [ -n "$brk" ]; }; }; then
   # Minimal injection: after a compaction the track, the commits and the state file are NOT re-dumped,
   # because telling the agent to reload everything is what refills the context and compacts again.
@@ -49,6 +52,7 @@ if [ "$cmode" = off ] || { [ "$event" = compact ] && { [ "$cmode" != full ] || [
     sh="$(state_hint)"; echo "State file: ${sh:-none yet (write HANDOFF.md before the next compaction)} (read it only if the next step needs it; recorded approvals live there)."
     echo "Do NOT reload skills, AGENTS.md or files the summary already covers; read line ranges only, search before reading. Re-check recorded approvals before writing anything."
   fi
+  [ "$cmode" = off ] || echo "$CANARY"
   if [ -n "$brk" ]; then
     echo "[agent-kit] WARNING: compactions are coming back-to-back: the context refills right after each one. STOP loading skills and reading whole files. Tell the owner in one line: run /clear and continue from the state file (or: python3 .claude/agent-kit/ctx.py set off). Owner can reset this with: python3 .claude/agent-kit/ctx.py reset."
   fi
@@ -74,7 +78,7 @@ if [ "$KITP" = "$here" ]; then
   [ -f AGENTS.md ] || { echo "[agent-kit] No AGENTS.md here: follow skill agent-kit (flows, interviews, fixes, device runs, study)."; }
 fi
 [ "$event" = startup ] && [ -f "$here/welcome.sh" ] && bash "$here/welcome.sh"
-[ "$event" = startup ] && echo "[agent-kit] Canary: use the form of address the owner gives in this session; if none yet, ask once, then start replies with CANARY NOT CONFIGURED."
+echo "$CANARY"
 if git rev-parse --git-dir >/dev/null 2>&1; then
   echo "branch: $(git branch --show-current 2>/dev/null)  dirty files: $(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
   echo "last commits:"; git log --oneline -5 2>/dev/null | sed 's/^/  /'
