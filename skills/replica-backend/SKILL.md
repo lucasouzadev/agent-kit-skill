@@ -7,6 +7,7 @@ description: >-
   the user says "add login", "set up auth", "wire up the database", "add
   payments", "connect Stripe", "add Google Calendar", "send emails",
   "backend for my clone", or when /replica-build is running on fake data.
+disable-model-invocation: true
 ---
 
 > Imported from [Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) @ 77c9436 (MIT, see `LICENSE.txt` here). In agent-kit repos `AGENTS.md` and `docs/agents/standard/TRACK.md` take precedence: approval gate, evidence states, self-heal envelope, caveman output. Clean-room only: rebuild what an app does, never its code, logo, copy or content.

@@ -173,6 +173,15 @@ def main(argv):
                     if missing:
                         hooks.setdefault(event, []).append({**e, "hooks": missing})
                         changed = True
+        elif k == "permissions":
+            # Native deny rules (Read of .env, keys): appended when missing, never removed or reordered.
+            perms = cur.setdefault("permissions", {})
+            for pk, rules in v.items():
+                have = perms.setdefault(pk, [])
+                for r in rules:
+                    if r not in have:
+                        have.append(r)
+                        changed = True
         elif k == "env":
             env = cur.setdefault("env", {})
             for ek, ev in v.items():

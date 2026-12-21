@@ -12,7 +12,10 @@
 #     Causa / Escolha / Conceito); skipped for the beginner audience          AGENT_KIT_LEARN_GATE=0 disables
 #  5. length: the reply is over 1.5x AGENT_KIT_MAX_LINES (default 15; code blocks do not count) and the
 #     owner did not ask for detail                                            AGENT_KIT_MAX_LINES=0 disables
-# Logs counts, never text. Offline.
+#  0. check: files changed and the project names a check command (AGENT_KIT_CHECK_CMD, or the first line of
+#     .claude/agent-kit/check) that exits non-zero; the agent gets its last 15 lines. Opt-in: no command, no
+#     check. AGENT_KIT_CHECK_TIMEOUT (default 180 s; a timeout is not a failure)   AGENT_KIT_CHECK_GATE=0 disables
+# Logs counts, never text. Offline, except that rule 0 runs the project's own check command.
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/lib.sh"
 ak_require_py

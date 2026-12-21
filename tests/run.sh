@@ -209,10 +209,10 @@ out="$(echo '{"session_id":"s"}' | bash "$A/session-context.sh" startup)"; [[ "$
 ib() { printf '{"session_id":"%s","prompt":"%s"}' "$1" "$2" | bash "$A/intent-brief.sh"; }
 out="$(echo '{"session_id":"s"}' | bash "$A/session-context.sh" compact)"; [[ "$out" != *"MANDATORY TRACK"* && "$out" == *"Do NOT reload"* && "$out" == *"State file"* ]] || fail "compact should be lean: $out"
 [ "$(echo "$out" | wc -c)" -lt 900 ] || fail "lean compact output too big"
-o="$(ib c1 'adiciona um botao de compartilhar')"; [[ "$o" == *"MANDATORY TRACK"*"session-preflight"*"spec-driven-development"* && "$o" != *"test-driven-development"* ]] || fail "intent-brief should cap at 2 skills: $o"
-o="$(ib c1 'adiciona um botao de compartilhar')"; [[ "$o" != *"session-preflight"* && "$o" != *"spec-driven-development"* ]] || fail "a skill must be demanded once per session: $o"
-ib c1 'adiciona um botao de compartilhar' >/dev/null; o="$(ib c1 'adiciona um botao de compartilhar')"; [[ "$o" != *"MANDATORY TRACK"* ]] || fail "nothing left to demand after the list is exhausted: $o"
-o="$(AGENT_KIT_MAX_SKILLS=5 ib c2 'adiciona um botao de compartilhar')"; [[ "$o" == *"incremental-implementation"*"test-driven-development"* ]] || fail "MAX_SKILLS knob: $o"
+o="$(ib c1 'muda a arquitetura do schema')"; [[ "$o" == *"MANDATORY TRACK"*"session-preflight"*"security-core"* && "$o" != *"api-and-interface-design"* ]] || fail "intent-brief should cap at 2 skills: $o"
+o="$(ib c1 'muda a arquitetura do schema')"; [[ "$o" != *"session-preflight"* && "$o" != *"security-core"* ]] || fail "a skill must be demanded once per session: $o"
+ib c1 'muda a arquitetura do schema' >/dev/null; o="$(ib c1 'muda a arquitetura do schema')"; [[ "$o" != *"MANDATORY TRACK"* ]] || fail "nothing left to demand after the list is exhausted: $o"
+o="$(AGENT_KIT_MAX_SKILLS=5 ib c2 'muda a arquitetura do schema')"; [[ "$o" == *"api-and-interface-design"*"documentation-and-adrs"* ]] || fail "MAX_SKILLS knob: $o"
 o="$(ib c3 'o login quebrou')"; [[ "$o" == *"systematic-debug"*"test-driven-development"* ]] || fail "intent-brief Fixer skills: $o"
 o="$(AGENT_KIT_CONTEXT=off ib c4 'adiciona um botao de compartilhar')"; [[ "$o" != *"MANDATORY TRACK"* && "$o" == *"Likely mode: Builder"* ]] || fail "off mode must demand no skills: $o"
 out="$(AGENT_KIT_CONTEXT=full bash "$A/session-context.sh" compact < <(echo '{"session_id":"s"}'))"; [[ "$out" == *"MANDATORY TRACK"* ]] || fail "full mode keeps the old compact re-injection"
@@ -268,6 +268,30 @@ tr_ none "Plano: ..."; [ -z "$(tg "$T/tr.jsonl")" ] || fail "track-gate blocked 
 tr_ Bash "Commit feito."; [[ "$(tg "$T/tr.jsonl")" == *"block"* ]] || fail "track-gate missed a git commit"
 tr_ Edit "x"; [ -z "$(AGENT_KIT_TRACK_GATE=0 AGENT_KIT_LEARN_GATE=0 tg "$T/tr.jsonl")" ] || fail "track-gate opt-out"
 [ -z "$(echo '{"session_id":"s","transcript_path":"/nonexistent"}' | bash "$A/track-gate.sh")" ] || fail "track-gate must fail open"
+# check gate: the project's own check command runs when files changed (opt-in), a failure sends the agent back once
+tr_ Edit "Tests: PASS (npm test)$LL"
+[ -z "$(tg "$T/tr.jsonl")" ] || fail "check gate must be off without a check command"
+o="$(AGENT_KIT_CHECK_CMD='echo boom-line; exit 3' tg "$T/tr.jsonl")"; [[ "$o" == *"project check failed"* && "$o" == *"boom-line"* && "$o" == *"exit 3"* ]] || fail "check gate missed a failing check: $o"
+[ -z "$(AGENT_KIT_CHECK_CMD=true tg "$T/tr.jsonl")" ] || fail "check gate blocked a passing check"
+[ -z "$(AGENT_KIT_CHECK_CMD=false AGENT_KIT_CHECK_GATE=0 tg "$T/tr.jsonl")" ] || fail "check gate opt-out"
+[ -z "$(AGENT_KIT_CHECK_CMD=false tg "$T/tr.jsonl" 1)" ] || fail "check gate must not loop (stop_hook_active)"
+[ -z "$(AGENT_KIT_CHECK_CMD='sleep 5' AGENT_KIT_CHECK_TIMEOUT=1 tg "$T/tr.jsonl")" ] || fail "check gate: a timeout is not a failure"
+printf '# fast check\n\nexit 4\n' > "$P/.claude/agent-kit/check"; [[ "$(tg "$T/tr.jsonl")" == *"exit 4"* ]] || fail "check gate ignored .claude/agent-kit/check"
+tr_ none "Plano: ..."; [ -z "$(tg "$T/tr.jsonl")" ] || fail "check gate ran without edits"; rm "$P/.claude/agent-kit/check"
+# plugin + vendored hooks wired in the same project: only the vendored copy speaks; a project copy without wired hooks keeps the plugin's
+[ -z "$(echo '{"session_id":"dd"}' | CLAUDE_PROJECT_DIR="$P" AGENT_KIT_WELCOME=0 bash "$KIT/assets/claude/session-context.sh" startup)" ] || fail "plugin hook ran next to the vendored one"
+[ -n "$(echo '{"session_id":"dd"}' | CLAUDE_PROJECT_DIR="$P" AGENT_KIT_WELCOME=0 bash "$A/session-context.sh" startup)" ] || fail "vendored hook silenced"
+[ -n "$(echo '{"session_id":"dd"}' | CLAUDE_PROJECT_DIR="$P" AGENT_KIT_DEDUPE=0 AGENT_KIT_WELCOME=0 bash "$KIT/assets/claude/session-context.sh" startup)" ] || fail "dedupe opt-out"
+NV="$T/novendor"; mkdir -p "$NV/.claude/agent-kit"; git -C "$NV" init -q; cp "$KIT/assets/claude/lib.sh" "$NV/.claude/agent-kit/"
+[ -n "$(echo '{"session_id":"dd"}' | CLAUDE_PROJECT_DIR="$NV" AGENT_KIT_WELCOME=0 bash "$KIT/assets/claude/session-context.sh" startup)" ] || fail "plugin hook silenced where no vendored hook is wired"
+# native deny rules for secret files reach the project settings
+python3 -c "import json;d=json.load(open('$P/.claude/settings.json'));assert 'Read(./.env)' in d['permissions']['deny']" || fail "settings deny rules"
+# Builder mode loads the short build loop, not the four long lifecycle skills
+o="$(echo '{"session_id":"bc","prompt":"adiciona uma tela de perfil"}' | bash "$A/intent-brief.sh")"; [[ "$o" == *"build-core"* && "$o" != *"spec-driven-development"* ]] || fail "Builder skills: $o"
+# steps the owner starts with /name stay out of the skill listing; the pack entry point stays in it
+for s in "$ROOT"/skills/replica-*/SKILL.md "$ROOT"/skills/reverse-engineer-anything/SKILL.md; do
+  n="$(basename "$(dirname "$s")")"; if [ "$n" = replica-recon ]; then ! grep -q '^disable-model-invocation: true' "$s" || fail "$n must stay model-invoked"; else grep -q '^disable-model-invocation: true' "$s" || fail "$n should be /name only"; fi
+done
 pass "mandatory track (banner, required skills, Stop gate, light sub-agents)"
 
 # plugin mode: hooks run from the plugin folder in a repository with no kit files

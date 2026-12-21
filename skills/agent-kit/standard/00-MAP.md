@@ -20,14 +20,14 @@ Why: measured boots in the source repos cost 12k–88k tokens before any work, a
 | Any task: which stage am I in, which skill now | `TRACK.md` |
 | A check, build, simulator, emulator or CI step failed during approved work | skill `self-heal` (sub-agent `fixer-lite`) — no question to the owner |
 | After a push / "did CI pass?" | skill `ci-monitor` (sub-agent `ci-watcher`, background) |
-| New feature or significant change without a spec | skills `spec-driven-development`, `planning-and-task-breakdown` |
-| Implementing: slices and tests first | skills `incremental-implementation`, `test-driven-development` |
+| New feature or significant change without a spec | skill `build-core`; large or unclear: `spec-driven-development`, `planning-and-task-breakdown` |
+| Implementing: slices and tests first | skill `build-core`; risky refactor or hard-to-test code: `incremental-implementation`, `test-driven-development` |
 | Reviewing a diff before merge / simplifying | skills `code-review-and-quality`, `code-simplification` |
 | Branches, commits, conflicts | skill `git-workflow-and-versioning` |
 | API/module boundary, web UI, browser debugging | skills `api-and-interface-design`, `frontend-ui-engineering`, `browser-testing-with-devtools` |
 | Logs/metrics/tracing, launch, deprecation, ADRs, CI pipeline design | skills `observability-and-instrumentation`, `shipping-and-launch`, `deprecation-and-migration`, `documentation-and-adrs`, `ci-cd-and-automation` |
-| Rebuild what an app does ("clone X", from public pages/screenshots/your own account) | the `replica-*` pack in order: `replica-recon` → `architect` → `design` → `build` → `backend` → `test` → `diff` → `entrepreneur` → `brand` → `launch` → `deploy` (outputs in `replica/`; clean-room: features and flows, never code, logo, copy or content) |
-| Understand a shipped binary/package/APK/Electron app, decompile, compare versions (authorized targets only) | skill `reverse-engineer-anything` (REA MCP; read its `DISCLAIMER.md`; approval gate before running against a target) |
+| Rebuild what an app does ("clone X", from public pages/screenshots/your own account) | the `replica-*` pack in order: `replica-recon` → `architect` → `design` → `build` → `backend` → `test` → `diff` → `entrepreneur` → `brand` → `launch` → `deploy` (outputs in `replica/`; clean-room: features and flows, never code, logo, copy or content). Only `replica-recon` loads on its own; each step names the next, which the owner starts with `/replica-<step>` |
+| Understand a shipped binary/package/APK/Electron app, decompile, compare versions (authorized targets only) | skill `reverse-engineer-anything` (REA MCP; read its `DISCLAIMER.md`; approval gate before running against a target). The owner starts it with `/reverse-engineer-anything` |
 | Framework-specific decision, high-stakes assumption | skills `source-driven-development`, `doubt-driven-development` |
 | Bug, regression, "broke again" | `MODES.md#fixer`, skill `systematic-debug`, `REWORK-LEDGER` of the project |
 | Feature | `MODES.md#builder`, `TASK-CONTRACT.md`, `QUALITY-GATES.md` |

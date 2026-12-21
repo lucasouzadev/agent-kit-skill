@@ -8,6 +8,7 @@ description: >-
   checker. Use when the user says "match the design", "rebuild the design
   system", "get the colours and fonts", "make it look like X", "design tokens
   for my clone", or after /replica-architect.
+disable-model-invocation: true
 ---
 
 > Imported from [Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) @ 77c9436 (MIT, see `LICENSE.txt` here). In agent-kit repos `AGENTS.md` and `docs/agents/standard/TRACK.md` take precedence: approval gate, evidence states, self-heal envelope, caveman output. Clean-room only: rebuild what an app does, never its code, logo, copy or content.
