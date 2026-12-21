@@ -12,11 +12,13 @@
   <img alt="Codex · Cursor" src="https://img.shields.io/badge/Codex%20%C2%B7%20Cursor-supported-555.svg">
 </p>
 
-# Agent Kit
+# Trilho
+
+*Formerly Agent Kit. The Claude Code plugin is `trilho`; the repository, the core skill `agent-kit` and the `.claude/agent-kit/` folder keep their names.*
 
 **Just talk, it codes.** A mandatory, hook-enforced work track for AI coding agents — Claude Code, Codex, Cursor and any tool that reads `AGENTS.md`. Packaged as a Claude Code plugin and as plain [Agent Skills](https://agentskills.io), installable into any repository with one command.
 
-Agents ignore rules they only *read about*. Agent Kit turns the rules into a **track** that hooks print, check and enforce; lets the agent **fix small defects on its own** (simulator crashed, cache stale, test broken by its own change) instead of stopping to ask; and **watches CI in the background on a light model** so "pushed" becomes "green".
+Agents ignore rules they only *read about*. Trilho turns the rules into a **track** that hooks print, check and enforce; lets the agent **fix small defects on its own** (simulator crashed, cache stale, test broken by its own change) instead of stopping to ask; and **watches CI in the background on a light model** so "pushed" becomes "green".
 
 Distilled from production repositories (web + BaaS, React Native/Expo, native iOS/Android, public CI) where agents work daily, and generalized for any stack.
 
@@ -79,9 +81,9 @@ Cloud sessions do not load plugins from your machine. Writing the kit into a rep
 ### As a Claude Code plugin
 ```
 /plugin marketplace add lucasouzadev/agent-kit-skill
-/plugin install agent-kit@agent-kit
+/plugin install trilho@agent-kit
 ```
-That is all: it works in every repository, with nothing added to them. New versions arrive with `/plugin marketplace update agent-kit` (or automatically, if auto-update is on for this marketplace).
+That is all: it works in every repository, with nothing added to them. Installed it before the rename as `agent-kit@agent-kit`? Run `/plugin marketplace update agent-kit` and Claude Code moves it to `trilho` by itself. New versions arrive with `/plugin marketplace update agent-kit` (or automatically, if auto-update is on for this marketplace).
 
 ### In other agents (Codex, Cursor, OpenCode…)
 ```bash

@@ -1,6 +1,6 @@
 # Security policy
 
-Agent Kit ships hooks that run on every agent session, so their integrity matters.
+Trilho (formerly Agent Kit) ships hooks that run on every agent session, so their integrity matters.
 
 ## Reporting
 Report vulnerabilities privately through **GitHub → Security → Report a vulnerability** on this repository. Do not open a public issue. Include the affected file, version and a minimal reproduction.
