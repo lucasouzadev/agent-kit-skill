@@ -7,16 +7,18 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <a href="CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-1.17.0-orange.svg"></a>
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757.svg">
-  <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-54-6b5bff.svg">
+  <img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-55-6b5bff.svg">
   <img alt="Works with AGENTS.md" src="https://img.shields.io/badge/AGENTS.md-compatible-2ea44f.svg">
   <img alt="Codex · Cursor" src="https://img.shields.io/badge/Codex%20%C2%B7%20Cursor-supported-555.svg">
 </p>
 
-# Agent Kit
+# Trilho
+
+*Formerly Agent Kit. The Claude Code plugin is `trilho`; the repository, the core skill `agent-kit` and the `.claude/agent-kit/` folder keep their names.*
 
 **Just talk, it codes.** A mandatory, hook-enforced work track for AI coding agents — Claude Code, Codex, Cursor and any tool that reads `AGENTS.md`. Packaged as a Claude Code plugin and as plain [Agent Skills](https://agentskills.io), installable into any repository with one command.
 
-Agents ignore rules they only *read about*. Agent Kit turns the rules into a **track** that hooks print, check and enforce; lets the agent **fix small defects on its own** (simulator crashed, cache stale, test broken by its own change) instead of stopping to ask; and **watches CI in the background on a light model** so "pushed" becomes "green".
+Agents ignore rules they only *read about*. Trilho turns the rules into a **track** that hooks print, check and enforce; lets the agent **fix small defects on its own** (simulator crashed, cache stale, test broken by its own change) instead of stopping to ask; and **watches CI in the background on a light model** so "pushed" becomes "green".
 
 Distilled from production repositories (web + BaaS, React Native/Expo, native iOS/Android, public CI) where agents work daily, and generalized for any stack.
 
@@ -34,9 +36,9 @@ Distilled from production repositories (web + BaaS, React Native/Expo, native iO
 |---|---|---|
 | 0 | Boot — `AGENTS.md` + handoff, `git fetch` | `session-guide` |
 | 1 | Brief — goal, acceptance, constraints, mode | `intent-compiler` (+ `triage`, `media-investigation`) |
-| 2 | Plan — surface, risks, tests first (QUALITY-G1) | `session-preflight`, `spec-driven-development`, `planning-and-task-breakdown` / `systematic-debug` |
+| 2 | Plan — surface, risks, tests first (QUALITY-G1) | `session-preflight`, `build-core` (long spec/plan skills for large work) / `systematic-debug` |
 | 3 | Owner "yes" — recorded in the handoff | — |
-| 4 | Build in thin slices, test first | `incremental-implementation`, `test-driven-development` |
+| 4 | Build in thin slices, test first | `build-core` (long `incremental-implementation`, `test-driven-development` when needed) |
 | 5 | **Self-heal** small in-scope failures, no question | `self-heal` → sub-agent `fixer-lite` (light model) |
 | 6 | Verify — evidence states (QUALITY-G2) | `code-review-and-quality`, `pr-quality` |
 | 7 | **Push + watch CI** in the background | `ci-monitor` → sub-agent `ci-watcher` (light model) |
@@ -79,9 +81,9 @@ Cloud sessions do not load plugins from your machine. Writing the kit into a rep
 ### As a Claude Code plugin
 ```
 /plugin marketplace add lucasouzadev/agent-kit-skill
-/plugin install agent-kit@agent-kit
+/plugin install trilho@agent-kit
 ```
-That is all: it works in every repository, with nothing added to them. New versions arrive with `/plugin marketplace update agent-kit` (or automatically, if auto-update is on for this marketplace).
+That is all: it works in every repository, with nothing added to them. Installed it before the rename as `agent-kit@agent-kit`? Run `/plugin marketplace update agent-kit` and Claude Code moves it to `trilho` by itself. New versions arrive with `/plugin marketplace update agent-kit` (or automatically, if auto-update is on for this marketplace).
 
 ### In other agents (Codex, Cursor, OpenCode…)
 ```bash
@@ -100,7 +102,7 @@ python3 agent-kit-skill/skills/agent-kit/scripts/install.py /path/to/repo --dry-
 python3 agent-kit-skill/skills/agent-kit/scripts/install.py /path/to/repo          # --public-ci for public CI repos
 grep -rn '{{' /path/to/repo/AGENTS.md                                               # fill placeholders
 ```
-Use **either** the plugin hooks or the vendored hooks in a repo, not both. Options: `--profile lite|standard|full` · `--pr-quality local|ci` · `--cursor` · `--with-guard` · `.claude/agent-kit/overrides` · `.claude/agent-kit/skip-skills`. Re-running updates only files the kit wrote and you did not edit (hash manifest); existing `AGENTS.md`/`CLAUDE.md` are kept and the installer prints a `hint` to merge the track sections.
+Use **either** the plugin hooks or the vendored hooks in a repo, not both (when both are wired, the plugin's copy steps aside; `AGENT_KIT_DEDUPE=0` turns that off). Options: `--profile lite|standard|full` · `--pr-quality local|ci` · `--cursor` · `--with-guard` · `.claude/agent-kit/overrides` · `.claude/agent-kit/skip-skills`. Re-running updates only files the kit wrote and you did not edit (hash manifest); existing `AGENTS.md`/`CLAUDE.md` are kept and the installer prints a `hint` to merge the track sections.
 
 **Upgrading from ≤ 1.8?** Re-run the installer (hooks, docs, sub-agents and skills refresh), then merge §1–§3 into your `AGENTS.md` from [`templates/`](skills/agent-kit/templates/).
 
@@ -117,6 +119,7 @@ Use **either** the plugin hooks or the vendored hooks in a repo, not both. Optio
 | `skills/session-guide` | conversation-led sessions: briefing, goal restatement, one question at a time |
 | `skills/intent-compiler` | invisible talk → brief conversion before acting |
 | `skills/session-preflight` | session packet before acting |
+| `skills/build-core` | short build loop (spec in five lines, thin slices, failing test first); opens the long lifecycle skills only for large or unclear work |
 | `skills/triage` | many asks at once → prioritized list |
 | `skills/media-investigation` | attached screenshots/videos: read all of it, report extra findings |
 | `skills/systematic-debug` | four-step root cause, two-attempt stop |
@@ -187,7 +190,7 @@ No `/commands`, no prompts. On the first message of a project the agent greets i
 
 **Does the CI watcher cost a lot?** It runs on `haiku` and spends most of its time in a polling script; the main agent is not blocked.
 
-**Can I turn a gate off?** `AGENT_KIT_TRACK_GATE=0` (evidence), `AGENT_KIT_LEARN_GATE=0` (learning lines), `AGENT_KIT_MAX_LINES=0` (reply length), `AGENT_KIT_GUARD=0`, or remove a hook from `.claude/settings.json`.
+**Can I turn a gate off?** `AGENT_KIT_CHECK_GATE=0` (runs `.claude/agent-kit/check` after edits; opt-in, off without that file), `AGENT_KIT_TRACK_GATE=0` (evidence), `AGENT_KIT_LEARN_GATE=0` (learning lines), `AGENT_KIT_MAX_LINES=0` (reply length), `AGENT_KIT_GUARD=0`, or remove a hook from `.claude/settings.json`.
 
 ## Notes
 - `autoCompactWindow` / `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (100k–1M). If a Claude Code version ignores them from project settings, put them in `~/.claude/settings.json`.
@@ -197,7 +200,7 @@ No `/commands`, no prompts. On the first message of a project the agent greets i
 ## What it runs, stores and sends
 Everything the plugin runs is readable source in this repository (bash and Python 3 standard library, no packages, no downloads at install).
 
-- **Hooks** (`hooks/hooks.json` → `skills/agent-kit/assets/claude/`): run locally with `bash` and `python3`. They read the hook input, the project's git state (`git status`, `git log`, `git branch`) and the project's handoff file, and print short text for the agent. They never send data over the network, with one opt-in exception below.
+- **Hooks** (`hooks/hooks.json` → `skills/agent-kit/assets/claude/`): run locally with `bash` and `python3`. They read the hook input, the project's git state (`git status`, `git log`, `git branch`) and the project's handoff file, and print short text for the agent. They never send data over the network, with one opt-in exception below. The one hook that runs project code is the Stop hook's check, and only when you write the command in `.claude/agent-kit/check` (or `AGENT_KIT_CHECK_CMD`).
 - **Stored on your machine, outside the project:** `~/.local/state/agent-kit/` (or `$AGENT_KIT_STATE`) keeps counters and markers: hook rule ids and counts (never prompt or command text), compaction counts, which skills were loaded, a "welcome shown" marker and the cached latest version. `$TMPDIR/agent-kit-usage-*.json` caches plan usage when the optional status line is installed. Delete those folders to reset.
 - **Network:** none by default. `update.py check` fetches one file, `skills/agent-kit/VERSION` from `raw.githubusercontent.com/lucasouzadev/agent-kit-skill`, only when you run it or set `AGENT_KIT_AUTOCHECK=1` (then at most weekly at session start). It sends nothing but the request itself.
 - **Commands the agent may run when a skill asks** (not hooks, always visible in your session): `git fetch` in `repo_state.py`, the GitHub CLI `gh` (read-only) in `ci_watch.py`, and your project's own test, build and simulator commands. `action-guard.sh` asks before pushes to main, deploys, store builds, destructive SQL and secret reads.

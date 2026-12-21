@@ -38,6 +38,7 @@ Principle: a short core loaded every session, everything else opened by task, an
 - `--with-guard`: CI workflow that fails PRs changing kit hooks outside the installer; add CODEOWNERS for `.claude/`. Skip it on private repos without Actions minutes.
 - `.claude/agent-kit/overrides`: `NAME.md=path` per line when the project has its own version of a standard doc (one source of truth).
 - `.claude/agent-kit/skip-skills`: kit skills the project replaces with its own.
+- `.claude/agent-kit/check`: the project's fast check (one command, e.g. `npm run lint && npm run typecheck && npm test`). When a turn changed files, the Stop hook runs it and sends the agent back once with the last lines if it fails. No file, no check. `AGENT_KIT_CHECK_CMD` sets it without a file; `AGENT_KIT_CHECK_TIMEOUT` (default 180 s); `AGENT_KIT_CHECK_GATE=0` disables.
 
 ## Measure
 `python3 .claude/agent-kit/metrics.py report [--days N]` — sessions, prompts/session, compactions, peak context, modes, baton offers, git rework hotspots. Counts only; data stays in `~/.local/state/agent-kit/`. Run it weekly and cut what does not pay off.

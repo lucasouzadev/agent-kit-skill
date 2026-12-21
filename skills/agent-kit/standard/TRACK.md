@@ -6,9 +6,9 @@ Why: agents skip rules they only "read about". The track is short, numbered and 
 |---|---|---|---|---|
 | 0 | **Boot** | Read `AGENTS.md` + handoff; `repo_state.py` (branches, PRs, merges as they really are) | `session-guide` | You can state where things stopped |
 | 1 | **Brief** | Compile the owner message (goal, acceptance, constraints, mode) | `intent-compiler` (+ `triage` for lists, `media-investigation` for media) | Goal + acceptance in one line |
-| 2 | **Plan** | Surface, risks, tests designed first (QUALITY-G1) | `session-preflight`; feature: `spec-driven-development`, `planning-and-task-breakdown`; bug: `systematic-debug` | Plan shown to the owner |
+| 2 | **Plan** | Surface, risks, tests designed first (QUALITY-G1) | `session-preflight`; feature: `build-core` (long `spec-driven-development`, `planning-and-task-breakdown` only for large or unclear work); bug: `systematic-debug` | Plan shown to the owner |
 | 3 | **Approve** | Ask with the AskUserQuestion tool; record the "yes" in the handoff | — | Approval recorded (date + what) |
-| 4 | **Build** | Thin slices, test first, canonical checks after each slice; app builds / E2E / Maestro follow `e2e-flow` (preflight first) | `incremental-implementation`, `test-driven-development`, `e2e-flow` | Slice green |
+| 4 | **Build** | Thin slices, test first, canonical checks after each slice; app builds / E2E / Maestro follow `e2e-flow` (preflight first) | `build-core` (long `incremental-implementation`, `test-driven-development` when it points there), `e2e-flow` | Slice green |
 | 5 | **Self-heal** | Small defects inside the approved scope are fixed **without stopping or asking** (lighter model when available) | `self-heal` | Green, or a stop condition reported |
 | 6 | **Verify** | Self-review the diff; real checks; QUALITY-G2 states | `code-review-and-quality`, `pr-quality` | Every gate PASS / FAIL / BLOCKED / NOT RUN / N/A + evidence |
 | 7 | **Ship & watch** | `repo_state.py` again; push the feature branch; watch CI in the background (lighter model); self-heal red runs | `ci-monitor`, `git-workflow-and-versioning` | CI green, or FAIL with cause and next step |

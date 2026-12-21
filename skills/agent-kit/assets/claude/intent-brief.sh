@@ -39,7 +39,7 @@ items=len(re.findall(r"(?m)^\s*(?:[-*\u2022]|\d+[.)])\s+\S",p))
 if items>=3: extra+=f" The message lists {items} items: use skill triage (split, size, order; quick wins batched, large items get spec/plan options)."
 REQ={
  "Fixer":["systematic-debug","test-driven-development","self-heal"],
- "Builder":["session-preflight","spec-driven-development","planning-and-task-breakdown","incremental-implementation","test-driven-development"],
+ "Builder":["session-preflight","build-core"],
  "Product":["session-guide","spec-driven-development"],
  "Architect":["session-preflight","security-core","api-and-interface-design","documentation-and-adrs"],
  "Auditor":["fundamentals-audit","security-core"],

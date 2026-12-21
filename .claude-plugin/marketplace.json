@@ -1,14 +1,17 @@
 {
   "name": "agent-kit",
-  "description": "Agent Kit — a mandatory, hook-enforced work track for AI coding agents (Claude Code, Codex, Cursor).",
+  "description": "Trilho (formerly Agent Kit) — a mandatory, hook-enforced work track for AI coding agents (Claude Code, Codex, Cursor).",
   "owner": {
     "name": "agent-kit contributors"
   },
   "plugins": [
     {
-      "name": "agent-kit",
+      "name": "trilho",
       "source": "./",
-      "description": "Mandatory work track enforced by hooks, self-heal of small defects on a light model, background CI watcher, evidence gates, 54 skills (security, performance, spec/TDD/review from addyosmani/agent-skills)."
+      "description": "Mandatory work track enforced by hooks, self-heal of small defects on a light model, background CI watcher, evidence gates, 55 skills (security, performance, spec/TDD/review from addyosmani/agent-skills)."
     }
-  ]
+  ],
+  "renames": {
+    "agent-kit": "trilho"
+  }
 }

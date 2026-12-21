@@ -85,6 +85,25 @@ def put_notice(skill_md, repo, sha, extra=""):
     skill_md.write_text(head + sep + notice(repo, sha, extra) + body)
 
 
+def manual_only(skill_md):
+    """Adds `disable-model-invocation: true` to the frontmatter: the owner starts the skill with /name and its
+    description leaves the skill listing Claude Code loads every session (a budget of about 1% of the context
+    window; past it, the least-used skills lose their descriptions and stop triggering)."""
+    text = skill_md.read_text()
+    if not text.startswith("---\n"):
+        return
+    end = text.index("\n---\n", 4)
+    head = text[:end]
+    if "disable-model-invocation:" in head:
+        return
+    skill_md.write_text(head + "\ndisable-model-invocation: true" + text[end:])
+
+
+# Steps of a pack the owner drives with /name (each step ends by naming the next one). The entry point stays
+# model-invoked so a request like "clone this app" still finds the pack.
+MANUAL_REPLICA_ENTRY = "replica-recon"
+
+
 def sha_of(src):
     return subprocess.run(["git", "-C", str(src), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "unknown"
 
@@ -103,6 +122,8 @@ def replica(src):
         shutil.copy2(src / "LICENSE", d / "LICENSE.txt")
         put_notice(d / "SKILL.md", "Jakeschincariol/replica-skill", sha,
                    " Clean-room only: rebuild what an app does, never its code, logo, copy or content.")
+        if sd.name != MANUAL_REPLICA_ENTRY:
+            manual_only(d / "SKILL.md")
         n += 1; print(f"import {sd.name}")
     print(f"\n{n} skills from Jakeschincariol/replica-skill@{sha}")
 
@@ -120,6 +141,7 @@ def rea(src):
     put_notice(d / "SKILL.md", "morluto/rea", sha,
                " Needs the REA MCP server (`npx rea-agents setup`); read `DISCLAIMER.md` here first. "
                "Authorized, lawful analysis only; the approval gate applies before running anything against a target.")
+    manual_only(d / "SKILL.md")
     print(f"import reverse-engineer-anything\n\n1 skill from morluto/rea@{sha}")
 
 

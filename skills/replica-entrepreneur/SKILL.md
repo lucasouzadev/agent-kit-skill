@@ -9,6 +9,7 @@ description: >-
   Use when the user says "what do people hate about X", "read the reviews",
   "how do I make mine better", "find the gap", "what features are missing",
   "how do I position this", "make it sellable", or after /replica-diff.
+disable-model-invocation: true
 ---
 
 > Imported from [Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) @ 77c9436 (MIT, see `LICENSE.txt` here). In agent-kit repos `AGENTS.md` and `docs/agents/standard/TRACK.md` take precedence: approval gate, evidence states, self-heal envelope, caveman output. Clean-room only: rebuild what an app does, never its code, logo, copy or content.

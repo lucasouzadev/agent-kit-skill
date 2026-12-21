@@ -63,6 +63,37 @@ for r in turn:
 last_text = d.get("last_assistant_message") or last_text
 env = os.environ.get
 reasons, rules = [], []
+
+def check_cmd():
+    """The project's fast check (lint, types, unit tests): AGENT_KIT_CHECK_CMD, or the first line of
+    .claude/agent-kit/check that is not blank or a comment. None = no check configured (opt-in)."""
+    c = (env("AGENT_KIT_CHECK_CMD") or "").strip()
+    if c: return c
+    try:
+        for l in open(os.path.join(env("CLAUDE_PROJECT_DIR") or ".", ".claude", "agent-kit", "check"), encoding="utf-8"):
+            l = l.strip()
+            if l and not l.startswith("#"): return l
+    except OSError: pass
+    return None
+
+# 0. check: files changed and the project has a check command -> run it. A failure sends the agent back with
+# the last lines of the output, so "done" rests on a check that ran, not on the words in the reply.
+# A timeout or a check that cannot start is not a failure: the evidence rule below still applies.
+cmd = check_cmd() if edited and env("AGENT_KIT_CHECK_GATE", "1") != "0" else None
+if cmd:
+    try: tmo = max(1, int(env("AGENT_KIT_CHECK_TIMEOUT", "180")))
+    except ValueError: tmo = 180
+    try:
+        r = subprocess.run(cmd, shell=True, cwd=env("CLAUDE_PROJECT_DIR") or ".", capture_output=True, text=True,
+                           timeout=tmo, stdin=subprocess.DEVNULL)
+        if r.returncode != 0:
+            out = [l for l in ((r.stdout or "") + (r.stderr or "")).splitlines() if l.strip()][-15:]
+            tail_out = "\n".join(l[:200] for l in out)[-1500:]
+            rules.append("check")
+            reasons.append(f"The project check failed after your changes (`{cmd}` -> exit {r.returncode}). Fix the cause inside the approved "
+                           "scope (skill self-heal, sub-agent fixer-lite), run it again and report it as one evidence line. Never weaken or "
+                           "skip a test to make it pass. Last lines:\n" + tail_out)
+    except Exception: pass
 if env("AGENT_KIT_TRACK_GATE", "1") != "0" and edited and not re.search(r"\b(PASS|FAIL|BLOCKED|NOT RUN|N/A)\b", last_text):
     rules.append("evidence")
     reasons.append("You changed files this turn but the reply has no evidence states. Run the canonical checks; fix small in-scope failures yourself "
