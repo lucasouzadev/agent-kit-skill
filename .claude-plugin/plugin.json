@@ -1,7 +1,7 @@
 {
   "name": "trilho",
   "displayName": "Trilho",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "description": "Mandatory, hook-enforced work track for AI coding agents: short AGENTS.md entry point, self-healing of small defects without stopping, CI watched in the background on a light model, evidence-based quality gates, early compaction with state re-injection, 55 skills (security, performance, spec/TDD/review).",
   "license": "MIT",
   "keywords": [
